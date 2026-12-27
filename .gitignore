@@ -1,0 +1,13 @@
+node_modules/
+.work/
+.memory/
+.cache/
+dist/
+release/
+test-results/
+*.log
+*.pfx
+*.pem
+*.key
+.env*
+.DS_Store

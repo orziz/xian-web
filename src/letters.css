@@ -1,0 +1,57 @@
+.app .inbox{display:grid;grid-template-columns:minmax(186px,35%) 1fr;border:1px solid var(--line);border-radius:11px;margin-top:16px;overflow:hidden}
+.app .inbox>.hint{grid-column:1/-1;margin:6px}
+.app .contacts>.rowBetween{padding-left:6px}
+.app .contacts>.rowBetween .inline{gap:0}
+.app .contacts .iconBtn{color:var(--jade)}
+.app .contacts{padding:10px;background:#f7f7ef;border-right:1px solid var(--line)}
+.app .contacts .search{margin-top:9px}
+.app .contacts .check{margin:6px 5px}
+.app .contacts .pager{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:12px 0 4px}
+.app .contacts .pager button{min-width:29px;width:29px;padding:0}
+.app .contacts .pager small{flex-basis:100%;text-align:center;margin:3px 0 0}
+.app .contactList button,.app .threadHead{display:flex;align-items:center;text-align:left;width:100%;gap:8px;padding:11px 6px;border-bottom:1px solid var(--hair)}
+.app .contactList button>div,.app .contactList button>b,.app .threadName{flex:1}
+.app .contactList button>small,.app .contactList button>time{flex:none;color:var(--muted);font-size:var(--xs)}
+.app .contactList b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app .contactList button[aria-pressed=true],.app .contactList button:hover{background:#e2f0e8;border-radius:7px}
+.app .contactList small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;margin-top:2px}
+.app .conversation{display:flex;flex-direction:column;min-height:510px}
+.app .conversation>.note{margin:10px 14px}
+.app .conversation>.empty{flex:1}
+.app .threadHead{padding:8px;gap:6px}
+.app .threadName small{display:block}
+.app .threadHead>.textBtn,.app .compose .textBtn{min-height:34px}
+.app .threadWindow{display:flex;flex-direction:column;position:relative;flex:auto}
+.app .threadWindow .toLatest{position:absolute;bottom:8px;right:10px;border-radius:20px;box-shadow:0 2px 12px #123a3030}
+.app .threadBody{padding:14px;height:335px;flex:auto;background:#fbfaf3}
+.app .threadBody mark{color:var(--ink);background:#f7db93;border-radius:3px}
+.app .bubbleRow{display:flex;justify-content:flex-start;margin-bottom:13px}
+.app .bubbleRow>div{max-width:86%}
+.app .bubbleRow small{display:block;margin-top:3px}
+.app .bubbleRow .evidence{margin-top:6px}
+.app .bubbleRow.mine{justify-content:flex-end;text-align:right}
+.app .bubble{padding:10px 13px;border:1px solid var(--line);border-radius:2px 12px 12px 12px;text-align:left;white-space:pre-wrap;background:white}
+.app .mine .bubble{color:white;background:var(--jade);border-radius:12px 2px 12px 12px}
+.app .compose{padding:10px 13px;border-top:1px solid var(--line)}
+.app .compose .inline{gap:14px}
+.app .compose textarea{margin-bottom:8px}
+.app .manualContact{margin:14px 0 7px}
+.app .manualContact summary{color:var(--jade);font-size:var(--sm);cursor:pointer;padding:8px 4px}
+.app .manualContact form{display:flex;gap:6px}
+.app .manualContact form input:not([type="checkbox"]){font-size:var(--sm);padding:6px}
+@media(max-width:640px){
+.app .inbox{display:block}
+.app .contacts{min-height:350px;border-right:none}
+.app .contacts .pager button{width:40px;min-height:40px}
+.app .inbox:not(.reading) .conversation,.app .reading .contacts{display:none}
+.app .threadBody{height:29vh;height:clamp(130px,calc(100dvh - 584px),380px)}
+.app .conversation{min-height:310px}
+.app .inbox .iconBtn{height:38px;width:38px}
+.app .inbox .textBtn{min-height:38px}
+}
+@media(max-width:375px){
+.app .threadHead{padding:6px;gap:4px}
+.app .compose{padding:8px}
+.app .compose .btn{padding:6px 10px}
+.app .compose .inline{gap:9px}
+}

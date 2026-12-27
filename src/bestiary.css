@@ -1,0 +1,57 @@
+.app .beastBook{color:var(--ink)}
+.app .beastCaption,.app .beastCaption>span,.app .beastSub{display:flex;align-items:center;justify-content:space-between;gap:9px}
+.app .beastCaption{margin-bottom:14px;color:var(--secondary);font-size:var(--sm)}
+.app .beastCaption .btn{padding:4px;color:var(--muted);font-size:var(--xs)}
+.app .beastConfirm{background:var(--redWash);border-radius:8px;padding:12px;margin-bottom:13px;color:var(--red);font-size:var(--sm)}
+.app .beastConfirm p{margin-bottom:10px}
+.app .beastConfirm .btn+.btn{margin-left:8px}
+.app .beastColumns{display:grid;grid-template-columns:minmax(0,40fr) minmax(0,60fr);gap:20px}
+.app .beastIndex .tabs{gap:0;justify-content:space-between;margin-bottom:8px}
+.app .beastIndex .tabs button{padding:11px 3px;font-size:var(--sm)}
+.app .beastIndex .tabs small{padding-left:4px}
+.app .beastIndex:only-child{grid-column:1/-1}
+.app .beastEntry{display:flex;width:100%;align-items:center;gap:6px;border-radius:8px;padding:9px 6px;text-align:left;margin-top:3px}
+.app .beastEntry:hover{background:#f3f2e7}
+.app .beastEntry[aria-pressed=true]{background:#e7f1e9;box-shadow:inset 0 0 0 1px #bcd9c9}
+.app .beastEntry span{flex:1}
+.app .beastEntry b,.app .beastEntry small{display:block}
+.app .beastEntry b{color:var(--deep);font-size:var(--fs)}
+.app .beastEntry b svg{margin-left:4px;color:#b67c25;vertical-align:-1px}
+.app .beastEntry>svg:last-child{color:#698974}
+.app .beastSeal,.app .beastPaw{width:44px;height:44px}
+.app .beastSeal{--fur:#72989c;--deep:#325360;--disc:#accac1}
+.app .beastSeal.fox{--fur:#d66d3c;--deep:#9f3d23;--disc:#f1d391}
+.app .beastPaw{padding:9px;background:#dfeae3;color:#377663;border-radius:50%}
+.app .beastHero{display:flex;align-items:center;position:relative;isolation:isolate;gap:9px;padding:14px 36px 14px 9px;border-radius:10px;overflow:hidden;background:#f7f4e8}
+.app .beastHero::before,.app .beastHero::after{content:"";position:absolute;inset:0;z-index:-1}
+.app .beastHero::before{background:url('land.webp') center top/100% 200%;opacity:.36}
+.app .beastHero::after{background:linear-gradient(100deg,#e4ede01f,#f9f5eae3 48%,#f3edcb55)}
+.app .beastHero .beastSeal,.app .beastHero .beastPaw{width:37%;height:auto;aspect-ratio:1;filter:drop-shadow(1px 3px 3px #372b1d1f)}
+.app .beastHero .beastPaw{background:#fff7e9b3;padding:9%}
+.app .beastHero h2{font:400 28px/1.35 var(--brush);color:#193f3a;margin:3px 0}
+.app .beastHero small,.app .beastHero span{font-size:var(--xs);color:#48685d}
+.app .beastHero small{letter-spacing:.14em}
+.app .beastHero .beastStar{position:absolute;right:6px;top:6px;width:35px;height:35px;background:#fffdf0db;border-radius:50%;color:#8b6b3f}
+.app .beastHero .beastStar[aria-pressed=true]{color:#c28226}
+.app .beastSub{margin:13px 0 3px;min-height:34px}
+.app .beastSub h3{font:600 var(--ls)/1.4 var(--serif);margin:0}
+.app .beastSpot{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:6px;padding:8px 0;border-top:1px solid var(--hair);font-size:var(--sm)}
+.app .beastSpot button{display:flex;align-items:center;gap:3px;min-height:28px;color:var(--jade);text-align:left}
+.app .beastSpot span,.app .beastSpot small:last-child{text-align:right}
+.app .beastFoot{margin-top:15px;padding-top:11px;border-top:1px solid var(--line);font-size:var(--xs);color:var(--muted)}
+.app .beastSheet .beastBack{display:none}
+.app .beastBook .pager{flex-wrap:wrap;gap:4px}
+.app .beastBook .pager small{margin:0}
+@media(max-width:620px){
+ .app .beastColumns{display:block}
+ .app .beastBook:not(.reading) .beastSheet,.app .beastBook.reading .beastIndex{display:none}
+ .app .beastSheet .beastBack,.app .beastBack>div{display:flex;align-items:center;justify-content:space-between}
+ .app .beastSheet .beastBack{margin:-6px 0 8px}
+ .app .beastBack>.btn{padding-left:0}
+ .app .beastBack>div button{width:38px;height:38px;color:var(--jade)}
+ .app .beastHero .beastSeal,.app .beastHero .beastPaw{max-width:126px}
+ .app .beastIndex .tabs{justify-content:space-around}
+ .app .beastEntry{padding:9px;gap:12px}
+ .app .beastIndex .tabs button{font-size:var(--fs)}
+ .app .beastSpot button{min-height:35px}
+}

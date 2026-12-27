@@ -1,0 +1,82 @@
+import {chromium} from 'playwright-core'
+import {createServer} from '../tools/server.mjs'
+import {once} from 'node:events'
+import assert from 'node:assert/strict'
+import fs from 'node:fs/promises'
+const server=await createServer({request:async()=>{throw new Error('demo must stay offline')}})
+server.listen(0,'127.0.0.1')
+await once(server,'listening')
+const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_BIN||(process.platform==='win32'?'C:/Program Files/Google/Chrome/Application/chrome.exe':undefined)})
+await fs.mkdir('test-results',{recursive:true})
+try{
+ for(const w of [1366,390]){
+   const p=await browser.newPage({viewport:{width:w,height:w===390?844:900},locale:'zh-CN',serviceWorkers:'block',reducedMotion:'reduce',isMobile:w<500,hasTouch:w<500})
+   const errors=[];p.on('pageerror',e=>errors.push(e.message))
+   p.setDefaultTimeout(3500)
+   await p.goto('http://127.0.0.1:'+server.address().port+'/')
+   const hit=name=>p.getByRole('button',{name,exact:true}).click()
+   if(w<500)await hit('更多')
+   await hit('斗法')
+   await hit('演练一场')
+   await p.getByText('守御蓄势').waitFor()
+   await p.screenshot({path:'test-results/battle-'+w+'.png'})
+   await p.locator('.artChoices button').nth(1).click()
+   await p.locator('.focusSlots button').nth(1).click()
+   await hit('猎妖')
+   await hit('确认演练')
+   await p.getByText('第 2 轮 / 3').waitFor()
+   await p.locator('.healthBar:visible').first().click()
+   assert.match(await p.getByRole('dialog').innerText(),/劳损/)
+   await hit('关闭')
+   await p.locator('.memberList button').nth(1).click()
+   await hit('援护')
+   await hit('确认演练')
+   await p.getByText('第 3 轮 / 3').waitFor()
+   await hit('守御蓄势')
+   await hit('确认演练')
+   await p.getByText('演练一场',{exact:true}).waitFor()
+   assert.equal(await p.locator('.battleLog').count(),3)
+   await hit('演练一场')
+   await hit('突围')
+   await p.locator('.battle .picker input[type=search]').fill('星枢坊市')
+   await p.locator('.battle .pickTiles button').first().click()
+   await hit('尝试突围')
+   await p.getByRole('dialog').getByRole('checkbox').check()
+   await hit('确认演练')
+   await p.getByText('演练一场',{exact:true}).waitFor()
+   assert.match(await p.locator('.battleLog').first().innerText(),/成功脱身/)
+   assert.match(await p.locator('.battleReceipt').innerText(),/突围成功/)
+   await hit('演练一场')
+   for(const round of [1,2,3]){
+     await p.getByText('第 '+round+' 轮 / 3').waitFor()
+     assert.equal(await p.locator('.battleReceipt').count(),0)
+     await hit('猎妖')
+     await hit('确认演练')
+   }
+   const receipt=p.locator('.battleReceipt')
+   await receipt.waitFor()
+   assert.match(await receipt.innerText(),/猎妖胜利[\s\S]*霜牙狼[\s\S]*灵石\s*\+12[\s\S]*霜狼皮\s*× 1/)
+   assert.equal(await p.locator('.battleLog').count(),3)
+   for(const log of await p.locator('.battleLog').all()){
+     assert.doesNotMatch(await log.textContent(),/sample_|demo_/)
+     assert.match(await log.textContent(),/霜牙狼/)
+   }
+   await p.screenshot({path:'test-results/hunt-win-'+w+'.png'})
+   await hit('查看行囊')
+   if(w<500)await hit('更多')
+   await hit('斗法')
+   await receipt.waitFor()
+   if(w>500){
+     await hit('回执')
+     await p.locator('.event').filter({hasText:'猎妖胜利'}).first().click()
+     const detail=await p.getByRole('dialog').innerText()
+     assert.match(detail,/霜狼皮/)
+     assert.doesNotMatch(detail,/sample_|demo_/)
+     await hit('关闭')
+   }
+   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false)
+   assert.deepEqual(errors,[])
+   console.log('OK',w,'3 rounds, status, guard, defend, escape, victory receipt, names, loot, return')
+   await p.close()
+ }
+}finally{await browser.close();server.close()}

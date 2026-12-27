@@ -1,0 +1,662 @@
+[
+ {
+  "id": "abyss_outskirts",
+  "name": "黑渊外礁",
+  "x": 25,
+  "y": 84,
+  "ring": 3,
+  "domain": "south",
+  "safety": "wild",
+  "biome": "abyss"
+ },
+ {
+  "id": "abyss_ruins",
+  "name": "玄渊古墟",
+  "x": 40,
+  "y": 93,
+  "ring": 4,
+  "domain": "south",
+  "safety": "wild",
+  "biome": "abyss"
+ },
+ {
+  "id": "alchemy_hall",
+  "name": "百艺丹器坊",
+  "x": 52,
+  "y": 57,
+  "ring": 0,
+  "domain": "central",
+  "safety": "wild",
+  "biome": "workshop"
+ },
+ {
+  "id": "amber_lake",
+  "name": "流蜜湖",
+  "x": 87,
+  "y": 85,
+  "ring": 5,
+  "domain": "east",
+  "safety": "wild",
+  "biome": "valley"
+ },
+ {
+  "id": "ancient_sword_tomb",
+  "name": "上古剑冢",
+  "x": 94,
+  "y": 38,
+  "ring": 4,
+  "domain": "east",
+  "safety": "wild",
+  "biome": "ruins"
+ },
+ {
+  "id": "anvil_town",
+  "name": "炉火铁镇",
+  "x": 41,
+  "y": 60,
+  "ring": 1,
+  "domain": "south",
+  "safety": "wild",
+  "biome": "workshop"
+ },
+ {
+  "id": "aurora_bridge",
+  "name": "极光冰桥",
+  "x": 35,
+  "y": 1,
+  "ring": 5,
+  "domain": "north",
+  "safety": "wild",
+  "biome": "leyline"
+ },
+ {
+  "id": "azure_sword_peak",
+  "name": "翠微剑峰",
+  "x": 82,
+  "y": 31,
+  "ring": 3,
+  "domain": "east",
+  "safety": "wild",
+  "biome": "peak"
+ },
+ {
+  "id": "bamboo_mist_slope",
+  "name": "翠竹雾坡",
+  "x": 72,
+  "y": 71,
+  "ring": 2,
+  "domain": "east",
+  "safety": "wild",
+  "biome": "forest"
+ },
+ {
+  "id": "beiguan_post",
+  "name": "北关寒驿",
+  "x": 47,
+  "y": 33,
+  "ring": 1,
+  "domain": "north",
+  "safety": "safe",
+  "biome": "mountain"
+ },
+ {
+  "id": "black_reef_shoal",
+  "name": "黑礁浅滩",
+  "x": 19,
+  "y": 69,
+  "ring": 2,
+  "domain": "south",
+  "safety": "wild",
+  "biome": "port"
+ },
+ {
+  "id": "broken_star_crater",
+  "name": "碎星古陨坑",
+  "x": 6,
+  "y": 49,
+  "ring": 4,
+  "domain": "central",
+  "safety": "wild",
+  "biome": "altar"
+ },
+ {
+  "id": "celestial_herb_abyss",
+  "name": "太古药渊",
+  "x": 94,
+  "y": 59,
+  "ring": 4,
+  "domain": "east",
+  "safety": "wild",
+  "biome": "garden"
+ },
+ {
+  "id": "central_plaza",
+  "name": "星枢广场",
+  "x": 50,
+  "y": 50,
+  "ring": 0,
+  "domain": "central",
+  "safety": "safe",
+  "biome": "plaza"
+ },
+ {
+  "id": "cinnabar_fault",
+  "name": "朱砂断层",
+  "x": 9,
+  "y": 27,
+  "ring": 4,
+  "domain": "central",
+  "safety": "wild",
+  "biome": "mine"
+ },
+ {
+  "id": "cloud_step_town",
+  "name": "云梯山集",
+  "x": 80,
+  "y": 42,
+  "ring": 2,
+  "domain": "east",
+  "safety": "wild",
+  "biome": "town"
+ },
+ {
+  "id": "cold_iron_ridge",
+  "name": "寒铁矿脊",
+  "x": 30,
+  "y": 27,
+  "ring": 2,
+  "domain": "north",
+  "safety": "wild",
+  "biome": "mine"
+ },
+ {
+  "id": "coral_market_isle",
+  "name": "珊瑚渔墟",
+  "x": 12,
+  "y": 79,
+  "ring": 2,
+  "domain": "south",
+  "safety": "wild",
+  "biome": "port"
+ },
+ {
+  "id": "craft_valley",
+  "name": "天工矿壑",
+  "x": 41,
+  "y": 70,
+  "ring": 2,
+  "domain": "south",
+  "safety": "wild",
+  "biome": "mine"
+ },
+ {
+  "id": "crimson_mangrove",
+  "name": "赤潮红林",
+  "x": 30,
+  "y": 74,
+  "ring": 2,
+  "domain": "south",
+  "safety": "wild",
+  "biome": "valley"
+ },
+ {
+  "id": "emerald_ridge",
+  "name": "碧玉灵岭",
+  "x": 84,
+  "y": 65,
+  "ring": 3,
+  "domain": "east",
+  "safety": "wild",
+  "biome": "garden"
+ },
+ {
+  "id": "frost_steppe",
+  "name": "霜风荒原",
+  "x": 43,
+  "y": 25,
+  "ring": 2,
+  "domain": "north",
+  "safety": "wild",
+  "biome": "leyline"
+ },
+ {
+  "id": "frozen_sanctum",
+  "name": "玄冥古殿",
+  "x": 63,
+  "y": 8,
+  "ring": 4,
+  "domain": "north",
+  "safety": "wild",
+  "biome": "ruins"
+ },
+ {
+  "id": "gale_wasteland",
+  "name": "罡风戈壁",
+  "x": 25,
+  "y": 39,
+  "ring": 2,
+  "domain": "central",
+  "safety": "wild",
+  "biome": "peak"
+ },
+ {
+  "id": "glacial_pass",
+  "name": "玄冰天堑",
+  "x": 41,
+  "y": 16,
+  "ring": 3,
+  "domain": "north",
+  "safety": "wild",
+  "biome": "mountain"
+ },
+ {
+  "id": "glass_dunes",
+  "name": "琉璃沙海",
+  "x": 1,
+  "y": 27,
+  "ring": 5,
+  "domain": "central",
+  "safety": "wild",
+  "biome": "peak"
+ },
+ {
+  "id": "hanging_glacier",
+  "name": "悬冰瀑",
+  "x": 49,
+  "y": 5,
+  "ring": 5,
+  "domain": "north",
+  "safety": "wild",
+  "biome": "mountain"
+ },
+ {
+  "id": "herb_garden",
+  "name": "青岚药谷",
+  "x": 64,
+  "y": 61,
+  "ring": 1,
+  "domain": "east",
+  "safety": "wild",
+  "biome": "garden"
+ },
+ {
+  "id": "howling_peak",
+  "name": "啸风雪峰",
+  "x": 78,
+  "y": 17,
+  "ring": 3,
+  "domain": "north",
+  "safety": "wild",
+  "biome": "peak"
+ },
+ {
+  "id": "ice_harbor_camp",
+  "name": "玄冰前哨",
+  "x": 54,
+  "y": 19,
+  "ring": 2,
+  "domain": "north",
+  "safety": "wild",
+  "biome": "town"
+ },
+ {
+  "id": "ironwood_isle",
+  "name": "海上铁树洲",
+  "x": 95,
+  "y": 93,
+  "ring": 6,
+  "domain": "east",
+  "safety": "wild",
+  "biome": "forest"
+ },
+ {
+  "id": "jade_creek_mine",
+  "name": "灵溪灵石矿",
+  "x": 72,
+  "y": 49,
+  "ring": 2,
+  "domain": "east",
+  "safety": "wild",
+  "biome": "mine"
+ },
+ {
+  "id": "lingxi_town",
+  "name": "灵溪小镇",
+  "x": 63,
+  "y": 50,
+  "ring": 1,
+  "domain": "east",
+  "safety": "safe",
+  "biome": "town"
+ },
+ {
+  "id": "maelstrom_trench",
+  "name": "归墟海眼",
+  "x": 16,
+  "y": 93,
+  "ring": 4,
+  "domain": "south",
+  "safety": "wild",
+  "biome": "abyss"
+ },
+ {
+  "id": "miasma_marsh",
+  "name": "毒瘴古泽",
+  "x": 55,
+  "y": 81,
+  "ring": 3,
+  "domain": "south",
+  "safety": "wild",
+  "biome": "forest"
+ },
+ {
+  "id": "mist_grove",
+  "name": "雾蚕林",
+  "x": 80,
+  "y": 77,
+  "ring": 4,
+  "domain": "east",
+  "safety": "wild",
+  "biome": "forest"
+ },
+ {
+  "id": "misty_forest",
+  "name": "雾潮妖林",
+  "x": 55,
+  "y": 69,
+  "ring": 2,
+  "domain": "south",
+  "safety": "wild",
+  "biome": "forest"
+ },
+ {
+  "id": "pine_ridge",
+  "name": "青松矿岭",
+  "x": 71,
+  "y": 33,
+  "ring": 2,
+  "domain": "east",
+  "safety": "wild",
+  "biome": "mountain"
+ },
+ {
+  "id": "polar_sea",
+  "name": "无昼冰洋",
+  "x": 20,
+  "y": 1,
+  "ring": 6,
+  "domain": "north",
+  "safety": "wild",
+  "biome": "abyss"
+ },
+ {
+  "id": "qingyun_gate",
+  "name": "青云山门",
+  "x": 64,
+  "y": 38,
+  "ring": 1,
+  "domain": "east",
+  "safety": "wild",
+  "biome": "mountain"
+ },
+ {
+  "id": "red_smokers",
+  "name": "赤烟海床",
+  "x": 78,
+  "y": 96,
+  "ring": 5,
+  "domain": "south",
+  "safety": "wild",
+  "biome": "mine"
+ },
+ {
+  "id": "redstone_quarry",
+  "name": "赤岩灵石场",
+  "x": 24,
+  "y": 49,
+  "ring": 2,
+  "domain": "central",
+  "safety": "wild",
+  "biome": "mine"
+ },
+ {
+  "id": "root_cliff",
+  "name": "盘根崖",
+  "x": 94,
+  "y": 72,
+  "ring": 4,
+  "domain": "east",
+  "safety": "wild",
+  "biome": "garden"
+ },
+ {
+  "id": "shattered_glacier",
+  "name": "碎冰裂原",
+  "x": 24,
+  "y": 18,
+  "ring": 3,
+  "domain": "north",
+  "safety": "wild",
+  "biome": "leyline"
+ },
+ {
+  "id": "shell_strand",
+  "name": "贝骨滩",
+  "x": 56,
+  "y": 92,
+  "ring": 4,
+  "domain": "south",
+  "safety": "wild",
+  "biome": "port"
+ },
+ {
+  "id": "singing_wash",
+  "name": "鸣砂断河",
+  "x": 3,
+  "y": 38,
+  "ring": 4,
+  "domain": "central",
+  "safety": "wild",
+  "biome": "valley"
+ },
+ {
+  "id": "snow_canyon",
+  "name": "凛冬晶谷",
+  "x": 66,
+  "y": 17,
+  "ring": 3,
+  "domain": "north",
+  "safety": "wild",
+  "biome": "valley"
+ },
+ {
+  "id": "snow_pine_hollow",
+  "name": "雪松冰洼",
+  "x": 58,
+  "y": 26,
+  "ring": 2,
+  "domain": "north",
+  "safety": "wild",
+  "biome": "forest"
+ },
+ {
+  "id": "spirit_market",
+  "name": "星枢坊市",
+  "x": 42,
+  "y": 49,
+  "ring": 0,
+  "domain": "central",
+  "safety": "safe",
+  "biome": "market"
+ },
+ {
+  "id": "spirit_valley",
+  "name": "幽兰灵谷",
+  "x": 73,
+  "y": 61,
+  "ring": 2,
+  "domain": "east",
+  "safety": "wild",
+  "biome": "valley"
+ },
+ {
+  "id": "star_kiln",
+  "name": "坠星地炉",
+  "x": 5,
+  "y": 16,
+  "ring": 5,
+  "domain": "central",
+  "safety": "wild",
+  "biome": "altar"
+ },
+ {
+  "id": "star_observatory",
+  "name": "观星台坪",
+  "x": 49,
+  "y": 41,
+  "ring": 1,
+  "domain": "central",
+  "safety": "wild",
+  "biome": "mountain"
+ },
+ {
+  "id": "starfall_gorge",
+  "name": "落星剑峡",
+  "x": 84,
+  "y": 51,
+  "ring": 3,
+  "domain": "east",
+  "safety": "wild",
+  "biome": "peak"
+ },
+ {
+  "id": "storm_ridge",
+  "name": "雷云绝脊",
+  "x": 20,
+  "y": 9,
+  "ring": 4,
+  "domain": "north",
+  "safety": "wild",
+  "biome": "peak"
+ },
+ {
+  "id": "sunken_port",
+  "name": "沉星渡口",
+  "x": 28,
+  "y": 64,
+  "ring": 1,
+  "domain": "south",
+  "safety": "safe",
+  "biome": "port"
+ },
+ {
+  "id": "sunken_ship_grave",
+  "name": "沉舟雾海",
+  "x": 41,
+  "y": 81,
+  "ring": 3,
+  "domain": "south",
+  "safety": "wild",
+  "biome": "port"
+ },
+ {
+  "id": "taixu_leyline",
+  "name": "太虚灵脉",
+  "x": 36,
+  "y": 8,
+  "ring": 4,
+  "domain": "north",
+  "safety": "wild",
+  "biome": "leyline"
+ },
+ {
+  "id": "tea_house",
+  "name": "听风茶肆",
+  "x": 56,
+  "y": 44,
+  "ring": 0,
+  "domain": "central",
+  "safety": "wild",
+  "biome": "town"
+ },
+ {
+  "id": "thousand_blade_cliff",
+  "name": "千刃绝壁",
+  "x": 90,
+  "y": 24,
+  "ring": 3,
+  "domain": "east",
+  "safety": "wild",
+  "biome": "mountain"
+ },
+ {
+  "id": "thunder_eye",
+  "name": "天雷风眼",
+  "x": 6,
+  "y": 1,
+  "ring": 6,
+  "domain": "north",
+  "safety": "wild",
+  "biome": "peak"
+ },
+ {
+  "id": "tribulation_altar",
+  "name": "渡劫雷台",
+  "x": 7,
+  "y": 9,
+  "ring": 4,
+  "domain": "north",
+  "safety": "wild",
+  "biome": "altar"
+ },
+ {
+  "id": "venom_canyon",
+  "name": "百毒裂谷",
+  "x": 68,
+  "y": 81,
+  "ring": 3,
+  "domain": "south",
+  "safety": "wild",
+  "biome": "ruins"
+ },
+ {
+  "id": "vent_bay",
+  "name": "沸泉湾",
+  "x": 69,
+  "y": 92,
+  "ring": 4,
+  "domain": "south",
+  "safety": "wild",
+  "biome": "port"
+ },
+ {
+  "id": "west_courier_town",
+  "name": "西风驿镇",
+  "x": 33,
+  "y": 49,
+  "ring": 1,
+  "domain": "central",
+  "safety": "safe",
+  "biome": "town"
+ },
+ {
+  "id": "whale_deep",
+  "name": "沉鲸渊",
+  "x": 87,
+  "y": 96,
+  "ring": 6,
+  "domain": "south",
+  "safety": "wild",
+  "biome": "abyss"
+ },
+ {
+  "id": "wild_bazaar_ruin",
+  "name": "百战荒墟",
+  "x": 15,
+  "y": 49,
+  "ring": 3,
+  "domain": "central",
+  "safety": "wild",
+  "biome": "ruins"
+ }
+]

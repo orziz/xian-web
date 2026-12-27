@@ -1,0 +1,127 @@
+/* A two-page spread on desktop, in reading order on narrow screens. */
+.app[data-page=org] .frame{grid-template-columns:clamp(224px,20vw,292px) minmax(0,1fr)}
+.app[data-page=org] .side.right{display:none}
+.app .estateTools,.app .estateTop,.app .estateTop>div,.app .estateTop b,.app .estatePage>.title{display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+.app .estatePage>.title{margin-bottom:4px}
+.app .estateTop{justify-content:space-between;margin:15px 0 19px;padding:9px 14px;background:linear-gradient(110deg,#e1efe5,#f5f5e8);border-radius:8px;gap:2px 12px}
+.app .estateTop b{font:700 var(--head) var(--serif);color:var(--deep)}
+.app .estateTop b svg{color:var(--jade)}
+.app .estateTop strong{color:var(--jade)}
+.app .estateTop .btn{min-height:32px;padding:2px 0 2px 5px}
+.app .estateDesk{display:grid;grid-template-columns:1fr 1.04fr;gap:calc(var(--pad) * 1.8);position:relative}
+.app .estateDesk::before{content:'';position:absolute;top:0;bottom:0;left:49%;width:1px;background:var(--line)}
+.app .estateDesk .title{min-height:34px;margin-bottom:6px}
+.app .estateDesk .title h2{font-size:18px}
+.app .siteStats,.app .siteIntro{display:flex;justify-content:space-between;align-items:center;gap:4px;min-height:26px;margin-bottom:11px;font-size:var(--sm);color:var(--secondary)}
+.app .siteStats span:nth-child(2) b{color:#94662b}
+.app .siteStats b{color:var(--deep);font-size:var(--ls)}
+.app .sitesMap,.app .regionSites{position:relative;isolation:isolate;border-radius:11px;overflow:hidden;border:1px solid #d2c9ab;background:#e9e8d3 url('map.webp') center 50%/cover;box-shadow:inset 0 0 12px #695f3824}
+.app .sitesMap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(86px,auto);align-items:center;padding:11px 3% 29px;gap:20px 6%;min-height:240px}
+.app .sitesMap:before,.app .regionSites:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(135deg,#fef7da40,#ffffed16 65%,#3758493d)}
+.app .parcelPaths{position:absolute;inset:0;z-index:-1;width:100%;height:100%}
+.app .sitesMap>small{position:absolute;right:0;bottom:0;background:#214d44ce;color:#fffde7;padding:3px 10px;border-radius:7px 0 0 0;font-size:11px}
+.app .sitesMap .sitePin{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:9px;line-height:1.38;color:#744719;background:linear-gradient(145deg,#fffef5fa,#f9e9c6f7);border:1px solid #b28544;box-shadow:0 3px 6px #58411c33,inset 0 0 0 2px #fffcedc9;padding:12px 2px 6px;font-size:var(--sm);min-height:66px}
+.app .sitePin:nth-of-type(2),.app .sitePin:nth-of-type(4){top:8px}
+.app .sitePin:nth-of-type(5){top:-4px}
+.app .sitePin i{display:grid;place-items:center;position:absolute;top:-12px;width:24px;height:24px;border-radius:50%;font-size:12px;color:white;background:#a5702d;border:2px solid #ffefcd;box-shadow:0 1px 3px #6648215e}
+.app .sitePin strong{font-size:var(--fs);margin:2px 0}
+.app .sitePin span{font-variant-numeric:tabular-nums}
+.app .sitePin.owned,.app .sitePin.standard,.app .sitePin.other{color:var(--deep);border-color:#63947a;background:#fcfff1f5}
+.app .sitePin.owned i,.app .sitePin.standard i,.app .sitePin.other i{background:var(--jade)}
+.app .sitePin[aria-pressed=true]{background:linear-gradient(145deg,#287966,#154f46);color:#fffbe6;border-color:#124f42;box-shadow:0 0 0 2px #fff7d1,0 2px 8px #122e266e,inset 0 0 0 2px #e3ca8840}
+.app .sitePin[aria-pressed=true] i{background:#eec77a;color:var(--deep)}
+.app .sitePin:hover{transform:translateY(-2px)}
+.app .siteBill{background:#f9f8ed;border-radius:9px;padding:10px 15px;border:1px solid #e6e0cb;margin-top:14px;font-size:var(--sm)}
+.app .siteBill>div,.app .siteBill .rowBetween>div{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap}
+.app .siteBill>div{min-height:29px}
+.app .siteBill>div:first-child{border-bottom:1px solid #e0ddca;margin-bottom:5px;padding-bottom:8px}
+.app .siteBill>div:first-child b{font:700 17px var(--serif)}
+.app .siteBill strong{color:var(--jade);font-size:var(--ls)}
+.app .siteBill .btn{min-height:35px}
+.app .estateNote{font-size:var(--xs);color:var(--secondary);margin-top:9px}
+.app .planGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.app .planTile{position:relative;isolation:isolate;display:flex;align-items:center;text-align:left;gap:3%;padding:13px 8px;min-height:142px;border:1px solid #dedcca;border-radius:10px;background:linear-gradient(140deg,#f3f6ea,#fbf8ef 81%);overflow:hidden}
+.app .planTile::before,.app .buildShow::before{content:'';position:absolute;inset:0;background:url('land.webp') center top/100% 200%;opacity:.11;mix-blend-mode:multiply;z-index:-1}
+.app .planTile:hover{border-color:var(--jade);background-color:#edf8ed;box-shadow:0 3px 10px #2d624a19;transform:translateY(-2px)}
+.app .buildingArt{display:block;width:51%;height:auto;stroke-width:1}
+.app .planTile>div{flex:1;display:flex;flex-direction:column;gap:4px}
+.app .planTile strong{display:flex;align-items:center;justify-content:space-between;font:700 18px/1.4 var(--serif)}
+.app .planTile strong svg{color:#718c80}
+.app .planTile b{font-size:var(--fs);color:#85541c;font-weight:600}
+.app .planTile small{font-size:var(--xs)}
+.app .buildShow{position:relative;isolation:isolate;display:flex;align-items:center;gap:20px;padding:5px 15px;background:linear-gradient(120deg,#e7efe2,#f7eed9);border-radius:10px;overflow:hidden}
+.app .buildShow .buildingArt{width:32%;max-width:160px}
+.app .buildShow::before{background-position:center bottom;opacity:.17}
+.app .buildShow>div{display:flex;flex-direction:column;gap:3px;padding:9px 0}
+.app .buildShow strong{font:700 23px var(--serif);letter-spacing:1px}
+.app .buildShow span{font-size:var(--sm)}
+.app .buildShow small{color:#466153}
+.app .totalCost{padding:10px 14px;margin:13px 0;background:#f6f6ec;border-radius:8px;border:1px solid #e9e6d6;font-size:var(--sm);color:var(--secondary)}
+.app .totalCost>div{display:flex;align-items:center;gap:4px 12px;min-height:25px;flex-wrap:wrap}
+.app .totalCost>div:first-child{font-size:var(--ls);color:var(--ink)}
+.app .totalCost>div:first-child b{margin-left:auto}
+.app .totalCost strong{font-size:20px;color:var(--jade)}
+.app .totalCost>div:last-child{border-top:1px solid #dddfcf;margin-top:6px;padding-top:6px;justify-content:space-between}
+.app .costTable{font-size:var(--sm);margin-top:10px}
+.app .costTable>div{display:grid;grid-template-columns:1.7fr .75fr .75fr .75fr;align-items:center;text-align:center;border-bottom:1px solid var(--hair);min-height:37px;gap:5px}
+.app .costTable>div:first-child{background:#e9f1e8;color:var(--deep);border-radius:6px;font-weight:600;min-height:32px}
+.app .costTable>div>:first-child{display:flex;gap:6px;padding-left:6px;align-items:center;text-align:left}
+.app .ownership{margin:15px 0}
+.app .ownership>span{display:block;margin-bottom:6px;font-size:var(--sm);color:var(--secondary)}
+.app .regionSites{height:280px;margin-bottom:13px}
+.app .regionSites button{position:absolute;transform:translate(-50%,-50%);font-size:12px;padding:6px;border-radius:6px;color:#304b3f;background:#fffcee;border:1px solid #8fa382;white-space:nowrap;box-shadow:0 1px 4px #143a2826}
+.app .regionSites button b{padding-left:4px}
+.app .regionSites button[aria-pressed=true]{color:#fff;background:var(--jade)}
+.app .vacancyRow{display:flex;align-items:center;padding:5px 8px;border-bottom:1px solid var(--hair)}
+.app .vacancyRow.current{background:var(--aqua)}
+.app .vacancyRow>button:first-child{flex:1;text-align:left;min-height:37px}
+.app .estateDesk .jumpPlans{display:none}
+@media(max-width:1220px){
+ .app .planTile{min-height:145px;flex-direction:column;padding:8px 4px}
+ .app .planTile>div{display:grid;grid-template-columns:1fr auto;place-items:center;gap:2px 7px;flex:0 1 auto}
+ .app .planTile strong{font-size:16px}
+ .app .planTile strong svg{display:none}
+ .app .planTile small{grid-column:1/-1}
+ .app .planTile .buildingArt{width:100px}
+ .app .siteBill{padding:10px}
+}
+@media(max-width:1000px){
+ .app[data-page=org] .frame{grid-template-columns:minmax(0,1fr)}
+ .app[data-page=org] .side.left{display:none}
+}
+@media(max-width:760px){
+ .app .estateDesk .jumpPlans{display:inline-flex}
+ .app .estateDesk .title .btn{padding-inline:7px}
+ .app .estateDesk .catalogue{scroll-margin-top:116px}
+ .app .estatePage .btn,.app .estatePage .planTile{scroll-margin-bottom:85px}
+ .app .estateDesk{display:flex;flex-direction:column;gap:18px}
+ .app .estateDesk:before{display:none}
+ .app .estateTools{gap:6px}
+ .app .estateTools .btn{padding:4px 9px}
+ .app .estatePage>.tabs{justify-content:space-between;gap:5px}
+ .app .estatePage>.tabs button{font-size:var(--sm)}
+ .app .estateTop{padding:8px 11px;margin:10px 0}
+ .app .estateTop>div{width:100%;gap:7px}
+ .app .estateTop .btn{margin-left:auto}
+ .app .sitesMap{min-height:205px;grid-auto-rows:minmax(75px,auto);gap:14px 5%;padding-top:12px}
+ .app .sitePin strong{font-size:var(--sm)}
+ .app .siteBill .rowBetween>div,.app .siteBill>div{gap:4px 7px}
+ .app .planTile{min-height:123px;padding:6px;gap:2px}
+ .app .planGrid{gap:9px}
+ .app .planTile .buildingArt{width:96px}
+ .app .buildShow{gap:12px;padding:4px 8px}
+ .app .buildShow .buildingArt{width:35%}
+ .app .totalCost{padding:8px 10px}
+ .app .regionSites button{font-size:11px;padding:5px 3px}
+}
+@media(max-width:385px){
+ .app .estateDesk .title h2{font-size:16px;gap:4px}
+ .app .estateDesk .title .btn{font-size:12px;padding-inline:5px}
+ .app .estateDesk .title .inline{gap:4px}
+ .app .estatePage>.tabs button{font-size:12px;padding-inline:0}
+ .app .planTile>div{display:flex;gap:0}
+ .app .planTile .buildingArt{width:83px}
+ .app .sitePin strong{font-size:12px}
+ .app .siteIntro,.app .siteStats,.app .siteBill{font-size:12px}
+ .app .estimate .costTable .art{display:none}
+}

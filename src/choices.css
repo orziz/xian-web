@@ -1,0 +1,121 @@
+.app .mediaChoice,.app .numberStrip{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.app .numberStrip{grid-template-columns:repeat(auto-fit,minmax(68px,1fr));margin-top:8px}
+.app .numberStrip input{width:100%;min-width:0}
+.app .matBody>.field{margin:0 0 9px}
+.app .matBody>small{display:block;margin:5px 0 9px;line-height:1.6}
+.app .ingredient>div,.app .pickTiles button span,.app .matChoices button div,.app .pickValue{min-width:0;overflow-wrap:anywhere}
+.app .sourceChoices>.pager{flex-basis:100%}
+.app .pager{display:flex;justify-content:center;align-items:center;gap:5px;margin:12px auto 4px;flex-wrap:wrap;font-size:var(--sm)}
+.app .pager button{min-width:33px;min-height:33px;display:grid;place-items:center;color:var(--jade);border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:0 6px}
+.app .pager button[aria-current]{color:white;border-color:var(--jade);background:var(--jade)}
+.app .pager button:disabled{opacity:.4}
+.app .pager small{color:var(--secondary);margin-left:4px;font-variant-numeric:tabular-nums}
+.app .choices,.app .pickTiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:7px}
+.app .choices button,.app .pickTiles button{position:relative;display:flex;align-items:center;justify-content:center;gap:7px;min-height:40px;background:#fcfcf6;border:1px solid var(--line);padding:6px 9px;border-radius:8px;font-size:var(--sm);line-height:1.45}
+.app .choices button:hover,.app .pickTiles button:hover,.app .pager button:hover{border-color:#79ad9d}
+.app .choices button[aria-pressed=true]{color:white;background:var(--jade);border-color:var(--deep)}
+.app .choices button:has(.portrait){grid-column:span 2}
+.app .picker{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;margin:14px 0}
+.app .formGrid .picker{margin:0}
+.app .pickHead{display:flex;flex-wrap:wrap;align-items:center;gap:6px;line-height:1.45;font-size:var(--sm)}
+.app .pickHead strong{font-weight:600}
+.app .pickHead .pickManual{margin-left:auto;font-size:var(--xs);color:var(--secondary)}
+.app .pickValue{background:var(--tint);color:var(--jade);padding:3px 7px;border-radius:5px;font-weight:500}
+.app .picker .pager{margin:0}
+.app .pickTiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+.app .pickTiles button{text-align:left;justify-content:flex-start;min-height:54px}
+.app .pickTiles button[aria-pressed=true]{border-color:#267d68;background:#e6f3ea;color:var(--deep);box-shadow:inset 0 0 0 1px #267d68}
+.app .pickTiles button[aria-pressed=true]::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--jade);position:absolute;top:5px;right:5px}
+.app .pickTiles small{display:block;font-size:var(--xs)}
+.app .pickTiles b{font-weight:550}
+.app .matChoices,.app .nearList,.app .feedList{max-height:none}
+.app .zoneList{height:auto}
+.app .matChoices{grid-template-columns:repeat(2,minmax(0,1fr))}
+.app .matBody>.pager{margin-bottom:4px}
+.app .formGrid>*{min-width:0}
+.app .dialogBody .tabs:not(.mini),.app .bagSearch+.tabs{flex-wrap:wrap;row-gap:0}
+.app .dialog:not(.dialogWide) .pickTiles,.app .side .pickTiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+.app .marketFilters button[aria-pressed=true]{background:var(--tint)}
+.app .author strong,.app .kv>div{overflow-wrap:anywhere}
+.app .dataSection{margin:12px 0;border:1px solid var(--hair);border-radius:10px;padding:10px 14px;background:#fcfcf6}
+.app .dataSection>h3{display:flex;gap:8px;align-items:center;font-size:var(--fs);color:var(--deep);margin:2px 0 6px}
+.app .dataSection .dataSection{padding:8px;border-width:1px 0 0;margin:3px 0;border-radius:0}
+.app .dataSection+.dataSection{margin-top:7px}
+.app .manualMats{margin-top:10px}
+@media(max-width:700px){
+ .app .picker .pickTiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .app .picker .pickTiles button{padding:6px;gap:5px}
+ .app .choices{grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:6px}
+ .app .choices button{min-height:43px;padding:6px 4px}
+ .app .pager button{min-width:36px;min-height:38px}
+ .app .picker .pager{justify-content:center}
+ .app .matChoices{grid-template-columns:1fr}
+ .app .pickHead button{min-height:35px}
+ .app .pickTiles small{font-size:11px}
+ .app .dataSection{padding:9px}
+}
+@media(max-width:370px){
+ .app .pager{gap:4px}
+ .app .pager button{min-width:32px;padding:0 4px}
+ .app .pickTiles button .art{display:none}
+}
+
+.app .scene .sceneView{border-radius:24px;gap:5px;background:#103f36dc;padding:8px 13px;width:auto;height:auto}
+.app .dialog.panorama{width:min(1240px,100%);max-height:95dvh}
+.app .panorama .dialogBody{padding:0}
+.app .vista{position:relative;isolation:isolate;overflow:hidden;height:clamp(320px,60vh,690px)}
+.app .vista.pure{height:78vh}
+.app .viewToggle,.app .viewBadge,.app .noSpots{display:flex;align-items:center;position:absolute;background:#123f36e6;border:1px solid #e7deb0c9;color:#fff8df;box-shadow:var(--shadow);border-radius:30px;backdrop-filter:blur(10px)}
+.app .viewToggle{top:20px;right:20px;padding:9px 17px}
+.app .viewBadge{gap:10px;top:16px;left:18px;padding:6px 18px 6px 7px}
+.app .viewBadge small{color:#f8eacc;display:block}
+.app .noSpots{top:48%;left:50%;transform:translateX(-50%);padding:10px 14px}
+.app .spot.s0{left:81%;top:35%}
+.app .spot.s1{left:57%;top:24%}
+.app .spot.s2{left:44%;top:57%}
+.app .spot.s3{left:20%;top:40%}
+.app .spot.s4{left:65%;top:75%}
+.app .spot.s5{left:18%;top:81%}
+.app .spot span{font-size:var(--ls);padding:8px 16px}
+.app .panorama .viewActions{padding:8px 20px 14px}
+.app .viewActions .tabs,.app .viewActions .buttonRow{justify-content:center}
+.app .itemStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:10px 0;gap:6px;text-align:center}
+.app .itemStats>div{padding:10px 0;border-radius:8px;background:var(--aqua)}
+.app .itemStats strong{display:block;font-size:17px}
+.app .properties{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.app .properties>div{text-align:center;border:1px solid var(--hair);padding:9px 5px;border-radius:8px}
+.app .properties .propBar{--prop-fill:#bc9650;appearance:none;border:0 solid;height:5px;width:100%;display:block;background:#ecece6;margin:7px 0;border-radius:3px;overflow:clip}
+.app .properties .prop-metal{--prop-fill:#bc9650}
+.app .properties .prop-wood{--prop-fill:#468c75}
+.app .properties .prop-water{--prop-fill:#4a87a2}
+.app .properties .prop-fire{--prop-fill:#c76746}
+.app .properties .prop-earth{--prop-fill:#9e7852}
+.app .properties .propBar::-webkit-progress-bar{background:transparent}
+.app .properties .propBar::-webkit-progress-value{background:var(--prop-fill);border-radius:3px}
+.app .properties .propBar::-moz-progress-bar{background:var(--prop-fill);border-radius:3px}
+.app .properties strong{font-size:var(--ls)}
+@media(max-width:700px){
+ .app .scene .sceneView{padding:7px 10px}
+ .app .viewToggle{font-size:12px;top:18px;right:12px;padding:10px 12px}
+ .app .viewBadge{top:12px;left:10px;gap:7px;padding-right:11px}
+ .app .vista{height:54dvh;min-height:340px}
+ .app .vista .landscape.town,.app .vista .landscape.woods{background-size:auto 200%}
+ .app .spot span{max-width:31vw;font-size:var(--sm);padding:7px 10px}
+ .app .spot.s0{left:78%;top:43%}
+ .app .spot.s1{left:54%;top:26%}
+ .app .spot.s2{left:42%;top:61%}
+ .app .spot.s3{left:19%;top:39%}
+ .app .spot.s4{left:73%;top:80%}
+ .app .spot.s5{left:21%;top:86%}
+ .app .panorama .viewActions{padding:6px 12px 12px}
+ .app .panorama .viewActions .tabs{gap:0;justify-content:space-between}
+ .app .viewActions .buttonRow{display:grid;grid-template-columns:1fr 1fr;margin:10px 0}
+}
+
+.app .filterButtons{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:12px 0}
+.app .filterButtons button{font-size:var(--sm);background:#f4f3e9;border-radius:18px;color:var(--secondary);padding:7px 12px}
+.app .filterButtons button[aria-pressed=true]{background:var(--jade);color:white}
+.app .sourceChoices{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0}
+.app .sourceChoices>button{border:1px solid var(--line);border-radius:7px;background:var(--paper2);padding:6px 9px;font-size:var(--sm);min-height:36px}
+.app .sourceChoices>button[aria-pressed=true]{border-color:var(--jade);color:var(--jade);background:var(--tint)}
+.app .sourceChoices .pager{flex-basis:100%}

@@ -1,0 +1,210 @@
+import assert from 'node:assert/strict'
+import {once} from 'node:events'
+import {chromium} from 'playwright-core'
+import {createServer} from '../tools/server.mjs'
+
+// No real account or upstream connection. Only the real application and proxy
+// run here. The proxy's entire transport is replaced by this fixture.
+const token='selection-synthetic',writes=[],errors=[],pages=[]
+const zone={id:'central_plaza',name:'星枢广场',safety:'safe',x:50,y:50,ring:0}
+const org={id:'org_ice',name:'冰心门'}
+const me={id:'p_actor',name:'落雪',realm:'炼气六层',stamina:81,stones:530,starter_stones:30,qi:420,orgs:[org]}
+const shop={id:'npc_ice',kind:'shop',name:'清风记'}
+const peer={id:'p_peer',name:'石青',kind:'human'}
+const house={id:'place_ice',name:'冰心堂',kind:'hall'}
+const c={id:'ct_last',status:'open',template:'sell',creator_id:peer.id,title_ugc:{text:'青玉换石'},terms:{price:17,item_key:'jade',qty:1}}
+const bag=Array.from({length:15},(_,i)=>({id:'it_stone_'+i,name:i===0||i===14?'双生石':'药材'+i,qty:8,kind:'material',key:'k'+i,stored_qi:20}))
+const ticket={id:'request_c',name:'怀月',actor_id:'p_moon'}
+const members=Array.from({length:12},(_,n)=>({id:'fighter_'+n,name:'守卫'+n,ward:0.6}))
+const manuals=members.map((o,n)=>({id:'gong_'+n,name:'功法'+n,slots:2}))
+const messages=Array.from({length:25},(_,n)=>({id:n+1,channel:'dm',from_id:peer.id,from_name:peer.name,text:'第'+(n+1)+'封私信',at:'2026-10-01 12:'+String(n).padStart(2,'0')}))
+let longLists=false
+let expired=false
+const ok=data=>Response.json({ok:true,data})
+const server=await createServer({request:async(input,init)=>{
+  const u=new URL(input),q=u.searchParams,op=init.method+' '+u.pathname
+  if(new Headers(init.headers).get('authorization')!=='Bearer '+token||u.href.includes(token))errors.push('角色验证失败')
+  if(init.method==='POST'&&['/api/trade','/api/join','/api/take','/api/contract','/api/say','/api/train','/api/look'].includes(u.pathname)){
+    writes.push({op,body:JSON.parse(init.body)})
+    return ok({note:'本机收讫'})
+  }
+  if(op==='GET /api/snapshot')return ok({revision:'test',snapshot:{world_epoch:'test',orgs:[org],zones:{[zone.id]:zone}},look:{me,zone,bag:bag.slice(0,1),more:{bag:14,people:1},
+    combat:longLists&&q.get('panel')==='fight'?{id:'test_fight',round:1,remaining:200,source:'spar',manuals,members:[{...me,ward:1},...members]}:null},here:{pools:[],people:[shop],places:[house]}})
+  if(op==='GET /api/messages')return ok({messages:longLists?messages:[]})
+  if(op==='GET /api/contracts')return ok(q.get('cursor')==='next'?{contracts:[c]}:{contracts:[{...c,id:'ct_first',title_ugc:{text:'第一张'}}],next_cursor:'next'})
+  if(op==='GET /api/look'){
+    const target=q.get('target'),n=Number(q.get('page')||1)
+    if(!target){
+      pages.push(n)
+      assert.equal(q.get('all'),'1')
+      return ok({me,zone,page:n,bag:n===1?bag.slice(0,8):bag.slice(8),here:{people:n===1?[shop]:[peer]},more:n===1?{bag:7,people:1}:{}})
+    }
+    if(target===me.id)return ok({id:me.id,active_effects:{},manuals:[],recent_evidences:[{id:'ev_ice',name:'水镜物证'}]})
+    if(target===c.id)return ok(c)
+    if(target===bag.at(-1).id)return ok(bag.at(-1))
+    if(target===shop.id)return ok({id:target,npc_shop:{owner_org_id:org.id,can_appoint_steward:true,steward_id:'p_old',sell_prices:{paper:5}},npc_stock:{paper:5},npc_lots:[{item_id:'lot_b',name:'莲瓣珠',unit:52,qty:1}]})
+    if(target===peer.id)return ok({id:target,page:n,visible_items:[{id:'it_peer_'+n,name:'玉佩',qty:4}],more:{bag:n===1?1:0}})
+    if(target===org.id)return ok({id:target,applications:expired?[]:[ticket],members:[{actor_id:'p_bamboo',name:'青竹'},{actor_id:'p_old',name:'原掌柜'}]})
+    if(target===house.id)return ok({id:target,vault_items_pages:2,vault_items:[{item_id:'it_vault_'+n,name:n===1?'东海珠':'南海珠',qty:7}]})
+  }
+  errors.push(op+' '+q.toString())
+  return Response.json({ok:false,error:{reason:'没有该项模拟数据'}},{status:400})
+}})
+server.listen(0,'127.0.0.1')
+await once(server,'listening')
+const origin='http://127.0.0.1:'+server.address().port
+const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_BIN||(process.platform==='win32'?'C:/Program Files/Google/Chrome/Application/chrome.exe':undefined)})
+const p=await browser.newPage({viewport:{width:1366,height:892},locale:'zh-CN',reducedMotion:'reduce',serviceWorkers:'block'})
+const d=p.getByRole('dialog'),main=p.locator('main')
+const button=(el,name)=>el.getByRole('button',{name,exact:true})
+const hit=(name,el=d)=>button(el,name).click()
+const nav=name=>hit(name,p.locator('.mainNav'))
+const tile=(label,group)=>d.getByRole('group',{name:group,exact:true}).locator('button').filter({hasText:label}).click()
+const review=async()=>{
+  await hit('核对操作')
+  await p.getByRole('dialog',{name:'确认操作'}).waitFor()
+  assert.doesNotMatch(await d.innerText(),/it_stone_|it_peer_|it_vault_|ct_last|p_bamboo|request_c|npc_ice|org_ice|p_moon|p_peer|lot_b|undefined|NaN/)
+}
+const send=async op=>{
+  const n=writes.length
+  if(await d.getByRole('checkbox').count())await d.getByRole('checkbox').check()
+  await hit('确认执行')
+  if(op==='say')await d.waitFor({state:'hidden'})
+  else await hit('完成')
+  assert.equal(writes.length,n+1)
+  assert.equal(writes.at(-1).op,'POST /api/'+op)
+  return writes.at(-1).body
+}
+p.setDefaultTimeout(5000)
+p.on('pageerror',e=>errors.push(e.message))
+try{
+  await p.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort())
+  await p.goto(origin)
+  await p.locator('.connectBtn').click()
+  await d.locator('input[type=password]').fill(token)
+  await d.locator('button[type=submit]').click()
+  await p.locator('.connectBtn.online').waitFor()
+  await nav('行囊')
+  await hit('下一页',main.getByRole('navigation',{name:'行囊翻页'}))
+  await main.locator('.itemCell').filter({hasText:'双生石 · 第 2 批'}).click()
+  await hit('探查鉴识')
+  await hit('按量引灵')
+  await d.getByRole('searchbox',{name:'搜索引灵来源'}).fill('双生石')
+  await tile('第 1 批','引灵来源')
+  await d.locator('.ingredient input').fill('3')
+  await review()
+  const medium=await send('look')
+  assert.equal(medium.with_item_id,'@it_stone_0:3')
+  assert.equal(medium.target,'it_stone_14')
+  await nav('坊市')
+  await hit('发起面交',main)
+  await tile('石青','交易对象')
+  await hit('希望收到')
+  await d.locator('.matChoices button').filter({hasText:'第 2 批'}).click()
+  await d.locator('.ingredient input').fill('3')
+  await review()
+  assert.match(await d.innerText(),/玉佩 · 第 2 批 × 3/)
+  assert.deepEqual((await send('trade')).want_items,[{item_id:'it_peer_2',qty:3}])
+  await hit('选择契约办理',main)
+  await hit('下一批')
+  await tile('青玉换石','契约')
+  await hit('上一批')
+  await review()
+  assert.match(await d.innerText(),/青玉换石/)
+  assert.equal((await send('contract')).contract_id,'ct_last')
+  await hit('本地商号',main)
+  await hit('选择商号交易',main)
+  await tile('清风记','商号')
+  await tile('莲瓣珠','选购商品')
+  await review()
+  const purchase=await send('trade')
+  assert.equal(purchase.item_id,'lot_b')
+  assert.equal(purchase.expected_unit,52)
+  assert.equal(purchase.item_key,undefined)
+  await nav('宗门')
+  await hit('组织事务',main)
+  await hit('下一页',d.getByRole('navigation',{name:'操作方式翻页'}))
+  await hit('任命掌柜')
+  await tile('清风记','商号')
+  await tile('青竹','新任掌柜')
+  assert.doesNotMatch(await d.innerText(),/原掌柜/)
+  await review()
+  const successor=await send('join')
+  assert.equal(successor.org_id,'npc_ice')
+  assert.equal(successor.target_id,'p_bamboo')
+  await hit('组织事务',main)
+  await hit('准入')
+  await tile('冰心门','组织')
+  await tile('怀月','入门拜帖')
+  expired=true
+  await review()
+  await d.getByText(/拜帖已失效/).waitFor()
+  assert.equal(await button(d,'确认执行').isDisabled(),true)
+  expired=false
+  await hit('重新核对')
+  assert.equal((await send('join')).target_id,ticket.id)
+  await hit('本地产业',main)
+  await main.getByText('冰心堂',{exact:true}).click()
+  await hit('提取')
+  await hit('冰心堂库房')
+  await hit('下一页库物')
+  await tile('南海珠','采点、物品、场所或阵眼')
+  await review()
+  assert.equal((await send('take')).target_id,'it_vault_2')
+  await nav('修行')
+  await hit('打坐',main)
+  await d.locator('.matChoices button').filter({hasText:'流通灵石'}).click()
+  await d.locator('.ingredient input').fill('19')
+  await review()
+  assert.deepEqual((await send('train')).mats,{'@stones':19})
+  await p.keyboard.press('c')
+  await hit('新建私信',main)
+  await main.locator('.contactList button').filter({hasText:'石青'}).click()
+  await main.locator('textarea').fill('留意水镜')
+  await hit('匿名',main)
+  await tile('水镜物证','引用物证')
+  await hit('按量引灵')
+  await tile('自身修为','引灵来源')
+  await d.locator('.ingredient input').fill('5')
+  await review()
+  const letter=await send('say')
+  assert.equal(letter.with_item_id,'@self:5')
+  assert.equal(letter.target_id,peer.id)
+  assert.equal(letter.evidence_id,'ev_ice')
+  assert.equal(letter.channel,'anonymous_dm')
+  longLists=true
+  await hit('更新对话',main)
+  const history=main.getByRole('navigation',{name:'对话记录翻页'})
+  await history.waitFor()
+  assert.match(await main.locator('.threadBody').innerText(),/第25封私信/)
+  await hit('第 3 页',history)
+  assert.match(await main.locator('.threadBody').innerText(),/第1封私信/)
+  await hit('回到最新',main)
+  assert.match(await main.locator('.threadBody').innerText(),/第25封私信/)
+  await nav('造物')
+  await main.getByRole('searchbox',{name:'搜索材料名称'}).waitFor()
+  for(let i=0;i<6;i++)await main.locator('.matChoices button').nth(i).click()
+  await hit('下一页',main.getByRole('navigation',{name:'选取材料翻页'}))
+  await main.locator('.matChoices button').first().click()
+  await hit('下一页',main.getByRole('navigation',{name:'已选材料翻页'}))
+  await hit('核对开工',main)
+  await hit('下一页',d.getByRole('navigation',{name:'选取材料核对翻页'}))
+  assert.match(await d.innerText(),/药材6 × 1/)
+  await hit('关闭')
+  await nav('斗法')
+  await hit('下一页',main.getByRole('navigation',{name:'参战者翻页'}))
+  await main.locator('.memberList button').filter({hasText:'守卫11'}).click()
+  await hit('第 3 页',main.getByRole('navigation',{name:'临场功法翻页'}))
+  await main.locator('.artChoices button').filter({hasText:'功法11'}).click()
+  await hit('切磋',main)
+  assert.match(await d.innerText(),/守卫11/)
+  assert.match(await d.innerText(),/功法11/)
+  assert.deepEqual(errors,[])
+  assert.ok(pages.includes(2))
+  assert.equal(writes.length,9)
+  console.log('OK 本地模拟接口 9 项提交，跨页同名、失效拜帖、商号任命、库物、引灵、物证、匿名信、对话/投料/战场分页')
+}catch(e){
+  console.error('本地模拟中断',writes.map(w=>w.op),errors,(await d.allInnerTexts()).join('').slice(-320))
+  await p.screenshot({path:'test-results/selection-live-failure.png'})
+  throw e
+}finally{await browser.close();server.close()}
