@@ -3,6 +3,7 @@ import {ArrowLeft,Check,ChevronDown,ChevronRight,Copy as CopyIcon,Inbox,LoaderCi
 import {type Command,type Data,type Page,type Role,text,errText,withoutSecrets,tr} from './model'
 import {namesFor,fieldText} from './names'
 import {type Game} from './store'
+import {custody,fieldLines} from './receipts'
 import {pendingLists} from './catalog'
 
 export type Layer={kind:string;props:Data;uid:number;key:string}
@@ -182,6 +183,8 @@ const extraLabels:Record<string,string>={
   anonymous:'匿名',from_name:'发信人',to_name:'收信人',sender_name:'发布人',ugc:'正文',cited_evidence:'引用物证',outgoing:'已发出',unread:'未读',verified_owner:'主人认证',evidence:'物证',history:'经历',content:'内容',public:'公开',records:'记录',stats:'统计',highlights:'要闻',hours:'小时',births:'新入世',deaths:'陨落',recent:'近期',top:'排行',events_count:'事件总数',summary_ugc:'摘要'
 }
 Object.assign(labels,extraLabels,{
+  intercept:'迎敌',killed:'当场击毙',load:'冲击负载',charges_left:'剩余充能',ground_stones:'地上遗落灵石',stamina_loss:'损失精力',
+  kill_power:'杀阵威力',injury_qi_pen:'吐纳减益',burned_out:'阵眼崩碎',dud:'未能发动',ref:'现场记录',ready_at:'到期时间',cultivar_ugc:'品系名',
   letter:'家书',in_combat:'交锋中',play_daily_used:'今日已流转',play_daily_limit:'每日流转上限',
   old_name:'原道号',prep:'冲关条件',at_bottleneck:'已达瓶颈',sources:'灵髓来源',owned:'持有',line:'推演结果',phases:'阶段',lethal_risk:'殒命风险',expiry_risk:'寿尽风险',essence:'灵髓',requires_essence:'需要灵髓',
   last_harvest:'上次采集',stones_minted:'采得灵石',stamina_returned:'返还精力',one_trip:'往返预算',warning:'提醒',
@@ -191,7 +194,7 @@ Object.assign(labels,extraLabels,{
 function Values({data,depth=0,names}:{data:any;depth?:number;names:Map<string,string>}){
   const {game}=useUI()
   const isList=Array.isArray(data)
-  const human=(k:string)=>Object.hasOwn(labels,k)?labels[k]:names.get(k)||(/[\u3400-\u9fff]/.test(k)||game.technical?k:'')
+  const human=(k:string)=>k==='loot_stones'&&data.place_id&&data.beast_id?'地上遗落灵石':Object.hasOwn(labels,k)?labels[k]:names.get(k)||(/[\u3400-\u9fff]/.test(k)||game.technical?k:'')
   const entries=Object.entries(data||{}).filter(([k,v])=>{
     if(v==null||v==='')return false
     if(game.technical)return true
@@ -213,10 +216,25 @@ function Values({data,depth=0,names}:{data:any;depth?:number;names:Map<string,st
     return <Line key={k} label={text(label)}>{fieldText(k,v,names)}</Line>
   })}<Pager state={page} label="详情翻页"/></div>
 }
+export function Forming({data}:{data:unknown}){
+  const lots=custody(data)
+  const page=usePages(lots,4)
+  if(!lots.length)return null
+  return <section className="custody" aria-label="在制与留养">
+    <strong>在制与留养 · {lots.length} 批</strong>
+    {page.items.map(({id,title,key,due,ready},i)=><div key={id||i}>
+      <b>{title}</b> {[tr(key),id].filter(Boolean).join(' · ')}
+      <small>{ready?'已到期，刷新核对行囊':due?'预计 '+due+'（北京时间）入囊':'定形后入囊'}</small>
+    </div>)}
+    <Pager state={page} label="在制翻页"/>
+  </section>
+}
 export function Details({data,raw=true}:{data:unknown;raw?:boolean}){
   const {r,game}=useUI()
   const safe=withoutSecrets(data)
-  return <><Values data={safe} names={namesFor(r,game.allies)}/>{raw&&<Raw data={safe}/>}</>
+  return <>{fieldLines(safe).map((line,i)=><Hint key={i}>{line}</Hint>)}
+    {safe?.forming&&<Forming data={safe.forming}/>}
+    <Values data={safe} names={namesFor(r,game.allies)}/>{raw&&<Raw data={safe}/>}</>
 }
 export function Raw({data,label='完整字段'}:{data:unknown;label?:string}){
   const [show,set]=useState(false)

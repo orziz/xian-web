@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState} from 'react'
 import {ArrowDownUp,ArrowRight,Backpack,BookOpen,CheckCheck,ChevronRight,Compass,Eye,Feather,Flame,FlaskConical,Flower2,HandCoins,House,Landmark,Mail,MessageCircle,MessagesSquare,NotebookPen,Package,Plus,RefreshCw,ScrollText,Search,Send,Shield,ShoppingBasket,Store,Swords,Users,Wind} from 'lucide-react'
 import {type Data,display,errText,fmt,getZone,itemSprite,classify,list,maybeList,person,placeSprite,text,tr,seedFace} from './model'
-import {Art,Button,Busy,Copy,Details,Dialog,Empty,Field,Hint,IconBtn,Line,Portrait,Raw,Row,SearchBox,Tabs,Tag,Title,Pager,usePages,useRequest,useUI} from './ui'
+import {Art,Button,Busy,Copy,Details,Forming,Dialog,Empty,Field,Hint,IconBtn,Line,Portrait,Raw,Row,SearchBox,Tabs,Tag,Title,Pager,usePages,useRequest,useUI} from './ui'
 import {describe,namesFor} from './names'
 import {Picker} from './Forms'
 import {Tasks} from './Home'
@@ -20,6 +20,7 @@ export function Bag(){
   const page=usePages(visible,12,tab+q+sort)
   return <div className="sectionStack"><section className="card pad">
     <Title icon={Package} right={<Button kind="tiny" icon={FlaskConical} onClick={()=>go('make')}>去造物</Button>}>随身行囊 <small>{bag.length} 批</small></Title>
+    <Forming data={r.look.forming}/>
     <div className="bagSearch"><SearchBox value={q} set={set} placeholder="搜索物品名称或品种"/><Button kind="tiny" icon={ArrowDownUp} onClick={()=>change(!sort)}>{sort?'数量优先':'默认顺序'}</Button></div>
     <Tabs active={tab} onChange={choose} items={['全部','装备中','材料','丹药','器物','符阵','典籍','灵宠']}/>
     <div className="bagGrid">{page.items.map(b=><button key={b.id} className={'itemCell'+(b.eq?' equipped':'')} onClick={()=>target(b,'item')} title={b.selectionLabel}>

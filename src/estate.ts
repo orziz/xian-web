@@ -62,12 +62,16 @@ export function land(r:Role){
   owned(list(bag))
   for(const org of societies(r))owned(org.deeds,org.id)
   const extra=p.extension
-  const extension=zone.inside&&record(extra)&&(!extra.parent_id||zone.inside===extra.parent_id)?extra:undefined
+  const parent=list(here.places).find(p=>p.id===zone.inside)
+  const extension=zone.inside&&record(extra)&&zone.inside===extra.parent_id&&
+    !parent?.paused&&!parent?.under_construction&&parent?.kind!=='stele'?extra:undefined
   return {sites,total,std,prime:prime?.length,other,free,plans:record(p.plans)?p.plans:{},extension,
     crops:record(p.crops)?p.crops:{},vacancies:record(p.safe_vacancies)?p.safe_vacancies:undefined}
 }
 
-export function materials(r:Role,items:unknown,crop?:string){
+// Abbreviated bag entries expose bound, full item cards use starter_bound.
+export const transferable=(it:Data)=>!it.bound&&!it.starter_bound
+export function materials(r:Role,items:unknown,crop?:string,unbound=false){
   if(!record(items))return
   const bag=list(r.look.bag),known=Array.isArray(r.look.bag)&&!(r.look.more?.bag>0)
   const needs=new Map<string,number|undefined>()
@@ -77,17 +81,31 @@ export function materials(r:Role,items:unknown,crop?:string){
     needs.set(key,qty==null||prev==null&&needs.has(key)?undefined:amount((prev??0)+qty))
   }
   return Array.from(needs,([key,need])=>{
-    const matches=bag.filter(o=>o.id===key||o.key===key||o.item_key===key)
-    const have=known&&matches.every(i=>amount(i.qty)!=null)?amount(matches.reduce((sum,i)=>sum+i.qty,0)):undefined
+    const matches=bag.filter(o=>(!unbound||transferable(o))&&!o.eq&&(o.id===key||o.key===key||o.item_key===key))
+    const have=known&&matches.every(i=>amount(i.qty)!=null)?amount(matches.reduce((sum,i)=>sum+Math.max(0,i.qty-(i.id!==key?amount(items[i.id])??0:0)),0)):undefined
     const name=matches[0]?.name?display(matches[0]):text(r.look.here.plots?.crops?.[key]||r.snap.item_names?.[key],r.demo&&key==='wood'?'灵木薪':tr(key))
     return {key,name,need,have,missing:deficit(need,have),item:matches[0]||{key,name}}
   })
 }
 
+// The server adds room and garden work before rounding the total duration.
+// The two published times can therefore sum to one second less.
+export function extensionQuote(kind:string,plans:Data,ext?:Data):Data|undefined{
+  if(!ext)return
+  if(kind==='room')return ext
+  const garden=plans?.garden
+  if(kind!=='garden'||!record(garden?.build_items)||!record(ext.build_items))return
+  const sum=(a:unknown,b:unknown)=>amount(a)==null||amount(b)==null?undefined:amount(Number(a)+Number(b))
+  const bill={...garden.build_items}
+  for(const [key,n] of Object.entries(ext.build_items))bill[key]=sum(bill[key]??0,n)
+  return {owner:ext.owner,build_items:bill,build_stones:sum(garden.build_stones,ext.build_stones),
+    daily_upkeep:sum(garden.daily_upkeep,ext.daily_upkeep),build_sec:sum(garden.build_sec,ext.build_sec)}
+}
+
 export function budget(r:Role,b:Data,view=land(r)){
-  const buy=b.kind==='plot',extra=b.kind==='room'&&!!b.parent_id,freeStanding=!extra&&b.kind!=='stele'
+  const buy=b.kind==='plot',extra=['room','garden'].includes(b.kind)&&!!b.parent_id,freeStanding=!extra&&b.kind!=='stele'
   const site=freeStanding?view.sites.find(o=>o.id===b.plot_id):undefined
-  const plan=extra?(b.parent_id===r.look.zone.inside?view.extension:undefined):view.plans[b.kind]
+  const plan=extra?(b.parent_id===r.look.zone.inside?extensionQuote(b.kind,view.plans,view.extension):undefined):view.plans[b.kind]
   const owner=extra?text(plan?.owner,''):''
   const orgId=extra?(owner.startsWith('org:')?owner.slice(4):''):b.org_id
   const publicFunds=!!orgId||b.kind==='hall'
@@ -97,16 +115,17 @@ export function budget(r:Role,b:Data,view=land(r)){
   const work=buy?0:amount(plan?.build_stones)
   const total=work!=null&&landCost!=null?amount(work+landCost):undefined
   const custom=record(b.mats)&&Object.keys(b.mats).length>0
-  const rows=buy?[]:materials(r,plan?.build_items,b.kind==='garden'?b.crop:undefined)
-  const selected=custom?materials(r,b.mats):undefined
+  const rows=buy?[]:materials(r,plan?.build_items,b.kind==='garden'?b.crop:undefined,extra||publicFunds)
+  const selected=custom?materials(r,b.mats,undefined,extra||publicFunds):undefined
   const missing=deficit(total,funds),tax=site?.tax,upkeep=amount(plan?.daily_upkeep),seconds=amount(plan?.build_sec)
   const problem=site?.vacant===false?'地块已占用，请重新选址。':
     site?.tier==='owned'&&(buy||(site.org||'')!==(orgId||''))?'地契与所选产权方不符。':
-    extra&&(!plan||b.parent_id!==r.look.zone.inside)?'请在可接建的母室内查看工料。':
+    extra&&(!plan||work==null||b.parent_id!==r.look.zone.inside)?'请在可接建的母室内查看工料。':
+    extra&&owner.startsWith('actor:')&&owner!=='actor:'+r.id?'母室属于其他修士。':
     org?.permission===false?'当前没有该组织的营建权。':
     publicFunds&&!orgId?'请选择出资组织，山门须归组织所有。':
     (deficit(landCost,funds)??0)>0?'地价还差 '+stones(deficit(landCost,funds))+'。':
-    missing&&(publicFunds||r.demo||(deficit(total,amount(r.look.me.stones))??0)>0)?'灵石不足，请补足后再动土。':''
+    missing&&(extra||publicFunds||r.demo||(deficit(total,amount(r.look.me.stones))??0)>0)?'灵石不足，请补足后再动土。':''
   const label=extra?'共用母室地契':!freeStanding?'不占地':site?.name||(b.plot_id?'指定地块':buy?'普通空地':'优先用可用地契')
   const payer=publicFunds?(org?.name||'组织')+'公库':extra&&!owner?'随母室出资':'个人流通石'
   return {site,buy,extra,landCost,work,total,upkeep,tax,seconds,rows,selected,funds,publicFunds,missing,problem,label,payer}
@@ -115,7 +134,8 @@ export function budget(r:Role,b:Data,view=land(r)){
 // The client never posts a preview. Keep the chosen site, quote and geography tied to the confirmation.
 export function estimateKey(r:Role,b:Data){
   const q=budget(r,b)
-  return JSON.stringify([r.look.zone.id,q.site?.id,q.site?.vacant,q.site?.org,q.site?.qi,q.site?.def,q.landCost,q.work,q.tax,q.upkeep,q.seconds,
+  return JSON.stringify([r.look.zone.id,r.look.zone.inside,b.parent_id,b.crop,b.root_id,q.extra&&land(r).extension?.owner,
+    q.selected?.map(i=>[i.key,i.need,i.have]).sort(),q.site?.id,q.site?.vacant,q.site?.org,q.site?.qi,q.site?.def,q.landCost,q.work,q.tax,q.upkeep,q.seconds,
     q.rows?.map(i=>[i.key,i.need,i.have]).sort(),q.payer,q.funds,q.problem])
 }
 export type SurveyRead=(page:number)=>Promise<Data>
@@ -144,7 +164,7 @@ export function estateReceipt(d:Data){
   const title=text(d.name,'')
   if(d.failed||d.interrupted)return text(d.note,d.failed?'动土未成。':'施工中断。')
   if(d.type==='plot')return ['购地立契',title,amount(d.price)!=null?'实付 '+stones(d.price):'',amount(d.daily_tax)!=null?'空置日税 '+stones(d.daily_tax):''].filter(Boolean).join(' · ')
-  if(d.under_construction||d.built)return [d.built?'建成':'已开工',title,amount(d.land_fee)!=null?'地价 '+stones(d.land_fee):'',amount(d.build_stones)!=null?'工费 '+stones(d.build_stones):'',d.under_construction&&d.build_sec?Math.ceil(d.build_sec/60)+' 分钟后落成':'',text(d.note,'')].filter(Boolean).join(' · ')
+  if(d.under_construction||d.built)return [d.under_construction?'已开工':'建成',title,amount(d.land_fee)!=null?'地价 '+stones(d.land_fee):'',amount(d.build_stones)!=null?'工费 '+stones(d.build_stones):'',d.under_construction&&d.build_sec&&!d.note?'预计工时 '+Math.ceil(d.build_sec/60)+' 分钟':'',text(d.note,'')].filter(Boolean).join(' · ')
 }
 
 export function rememberDeed(r:Role,b:Data,d:Data){

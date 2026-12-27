@@ -15,7 +15,7 @@
     "check": "tsc --noEmit",
     "audit:security": "node tools/audit.mjs",
     "test": "node --test tests/*.test.mjs",
-    "e2e": "node tests/browser.mjs && node tests/selection.mjs && node tests/selectionLive.mjs && node tests/combat.mjs && node tests/letters.mjs && node tests/bestiary.mjs && node tests/integration.mjs && node tests/estate.mjs && node tests/estateLive.mjs && node tests/wards.mjs && node tests/screens.mjs",
+    "e2e": "node tests/browser.mjs && node tests/selection.mjs && node tests/selectionLive.mjs && node tests/combat.mjs && node tests/letters.mjs && node tests/bestiary.mjs && node tests/integration.mjs && node tests/estate.mjs && node tests/estateLive.mjs && node tests/wards.mjs && node tests/screens.mjs && node tests/official.mjs",
     "release": "node tools/release.mjs"
   },
   "dependencies": {

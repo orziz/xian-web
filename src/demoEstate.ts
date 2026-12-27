@@ -1,4 +1,5 @@
 import {type Role,type Data,baseZones,display,list,tr} from './model'
+import {extensionQuote,transferable} from './estate'
 
 // Example prices and inventories only. Each sample role has its own local world.
 const safeStock:Record<string,number>={central_plaza:6,lingxi_town:8,spirit_market:2,sunken_port:5,beiguan_post:3,west_courier_town:4}
@@ -43,7 +44,8 @@ export function sampleExtension(r:Role){
   const {here,zone}=r.look
   const parent=list(here.places).find(p=>p.id===zone.inside)
   delete here.plots.extension
-  if(parent&&parent.owner&&['cave','room','venue','hall'].includes(parent.kind)){
+  if(parent?.owner&&parent.kind!=='stele'&&!parent.paused&&!parent.under_construction&&
+    (parent.owner_id===r.id||list(r.look.me.orgs).some(o=>o.id===parent.owner_id&&o.can_build))){
     here.plots.extension={...plan(60,{wood:3,spirit_ore:1},2,45),parent_id:parent.id,owner:parent.owner}
   }
 }
@@ -68,12 +70,17 @@ function consumeMaterials(items:Data[],b:Data,required:Data,crops:Data){
     let missing=qty
     for(const it of bag){
       if(!missing||it.kind==='deed'||(it.id!==key&&it.key!==key))continue
+      if((b.parent_id||b.org_id)&&!transferable(it)){
+        if(key===it.id)throw new Error('接建和公产不能投入绑定赠品。')
+        continue
+      }
       const take=Math.min(it.qty,missing)
       it.qty-=take;missing-=take
       used.set(it.key,(used.get(it.key)??0)+take)
     }
     if(missing)throw new Error((items.find(it=>it.id===key||it.key===key)?.name||tr(key))+' 还差 '+missing+' 份。')
   }
+  if(b.kind==='garden'&&b.root_id&&!items.some(i=>i.id===b.root_id&&i.key===(b.crop||'spirit_herb')&&selections[i.id]>0))throw new Error('母本须为投入的同种种苗。')
   if(custom){
     if(b.kind==='garden'){
       const crop=b.crop||'spirit_herb'
@@ -90,10 +97,11 @@ function consumeMaterials(items:Data[],b:Data,required:Data,crops:Data){
 
 export function sampleBuild(r:Role,b:Data):Data{
   const {zone,here,me}=r.look,ps=here.plots,kind=b.kind
+  if(b.parent_id)sampleExtension(r)
   const reserve=kind==='plot',ext=b.parent_id&&ps.extension
-  if(b.parent_id&&(kind!=='room'||!ext||zone.inside!==b.parent_id||ext.parent_id!==b.parent_id))
-    throw new Error('请先进入有营建权的场所再接建静室。')
-  const bill=reserve?plan(0,{},0,0):ext||ps.plans[kind]
+  if(b.parent_id&&(!['room','garden'].includes(kind)||b.plot_id||!ext||zone.inside!==b.parent_id||ext.parent_id!==b.parent_id))
+    throw new Error('请先进入有营建权且正常运作的母室再接建。')
+  const bill=reserve?plan(0,{},0,0):ext?extensionQuote(kind,ps.plans,ext):ps.plans[kind]
   if(!bill?.build_items)throw new Error('此地暂无该建筑的演练工料表。')
   if(!reserve&&!b.name?.trim())throw new Error('请填写建筑名称。')
   const orgId=ext?(ext.owner.startsWith('org:')?ext.owner.slice(4):''):b.org_id
@@ -135,8 +143,9 @@ export function sampleBuild(r:Role,b:Data):Data{
   const place={id:placeId,kind,name:b.name,owner,owner_id:org?.id||r.id,owner_name:display(org||me),
     plot_id:plotId||list(here.places).find(p=>p.id===b.parent_id)?.plot_id,parent_id:b.parent_id,
     entry_policy:b.entry_policy||'private',target_zone_id:b.target_zone,fee_bps:b.venue_fee_bps,
-    crop:kind==='garden'?b.crop||'spirit_herb':undefined}
+    crop:kind==='garden'?b.crop||'spirit_herb':undefined,
+    ...(kind==='garden'&&b.cultivar?{cultivar_ugc:{text:b.cultivar}}:{})}
   here.places.unshift(place)
-  return {built:true,kind,name:b.name,place_id:placeId,plot_id:place.plot_id,land_fee:land,build_stones:bill.build_stones,
+  return {built:true,kind,name:b.name,place_id:placeId,plot_id:place.plot_id,parent_id:place.parent_id,crop:place.crop,root_id:b.root_id,cultivar_ugc:place.cultivar_ugc,land_fee:land,build_stones:bill.build_stones,
     note:'演练已建成「'+b.name+'」，'+charge+'及对应工料。演练跳过工期与每日养护。'}
 }

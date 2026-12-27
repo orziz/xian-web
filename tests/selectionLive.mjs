@@ -28,6 +28,7 @@ const server=await createServer({request:async(input,init)=>{
     writes.push({op,body:JSON.parse(init.body)})
     return ok({note:'本机收讫'})
   }
+  if(op==='GET /api/stream')return new Response(': ping\n\n',{headers:{'Content-Type':'text/event-stream'}})
   if(op==='GET /api/snapshot')return ok({revision:'test',snapshot:{world_epoch:'test',orgs:[org],zones:{[zone.id]:zone}},look:{me,zone,bag:bag.slice(0,1),more:{bag:14,people:1},
     combat:longLists&&q.get('panel')==='fight'?{id:'test_fight',round:1,remaining:200,source:'spar',manuals,members:[{...me,ward:1},...members]}:null},here:{pools:[],people:[shop],places:[house]}})
   if(op==='GET /api/messages')return ok({messages:longLists?messages:[]})

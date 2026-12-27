@@ -1,6 +1,6 @@
 import {type Data,type Role,type Command,tr,display,list,maybeList,getQty} from './model'
 import {applications,contacts,contractOption,evidenceOptions,goodsKeys,links,proposals,validateEnergy} from './options'
-import {land,isEstate,estimateKey,budget} from './estate'
+import {land,isEstate,estimateKey,budget,transferable} from './estate'
 
 export const verbs:Record<string,[string,string,string[]]>={
   train:['修行','action',['meditate','stop','temper','study','equip','impart','test_root','breakthrough','create_manual','reincarnate']],
@@ -110,9 +110,9 @@ export function fields(path:string,v:Data):FieldSpec[] {
       if(k==='org')return [name,select('org_type','组织类型',['sect','guild','auction_house','escort','alliance','custom'],'sect'),field('charter','章程','area')]
       if(k==='manage')return [field('name','管理的场所','place',true),policy,fee,field('link_id','连接异地场所','link'),...seed,mats,check('demolish','拆除建筑')]
       if(k==='plot')return [field('plot_id','地块','plot'),org]
-      return [name,...(k==='stele'||k==='room'&&v.parent_id?[]:[field('plot_id','地块','plot')]),
-        ...(k==='room'&&v.parent_id?[]:[{...org,required:k==='hall'}]),
-        ...(k==='room'?[field('parent_id','接建母室','place',false,'独立静室留空。接建须在母室内，共用地契与产权。')]:[]),
+      return [name,...(k==='stele'||['room','garden'].includes(k)&&v.parent_id?[]:[field('plot_id','地块','plot')]),
+        ...(['room','garden'].includes(k)&&v.parent_id?[]:[{...org,required:k==='hall'}]),
+        ...(['room','garden'].includes(k)?[field('parent_id','接建母室','place',false,'独立建造留空。接建须在母室内，共用地契与产权。')]:[]),
         ...(k==='garden'?seed:[]),...(k==='portal'?[field('target_zone','目标地域','zone',true)]:[]),
         ...(k==='stele'?[field('route','手记或石碑','route')]:[]),policy,
         ...(['venue','hall'].includes(k)?[fee]:k==='portal'?[num('venue_fee_bps','过路费（灵石）',undefined,0,500)]:[]),
@@ -256,7 +256,23 @@ export function command(path:string,v:Data,r:Role):Command{
     }
     const estimate=budget(r,b)
     if(estimate.problem)throw new Error(estimate.problem)
+    if(b.kind==='garden'&&b.root_id){
+      const crop=b.crop||'spirit_herb',root=list(r.look.bag).find(it=>it.id===b.root_id)
+      if(!root||(root.key||root.item_key)!==crop||root.qty<1||root.eq)throw new Error('母本须为行囊中与作物相符的种苗。')
+      if((estimate.extra||estimate.publicFunds)&&!transferable(root))throw new Error('接建和公产不能使用绑定种苗。')
+      if(b.mats&&!b.mats[b.root_id])throw new Error('自选投料须包含指定的母本实物。')
+      if(!b.mats){
+        // Pin the chosen lot before the server allocates generic materials.
+        if(!estimate.rows?.length||estimate.rows.some(row=>row.need==null))throw new Error('请刷新药圃工料表。')
+        const bill=Object.fromEntries(estimate.rows.map(row=>[row.key,row.need!]))
+        if(!bill[crop])throw new Error('未查到所选作物的种苗用量。')
+        if(--bill[crop]===0)delete bill[crop]
+        bill[b.root_id]=1
+        b.mats=bill
+      }
+    }
     if(b.mats&&list(r.look.bag).some(it=>(it.kind==='deed'||it.key==='land_deed')&&(b.mats[it.id]||b.mats[it.key])))throw new Error('地契不可投入建造。')
+    if(b.mats&&(estimate.extra||estimate.publicFunds)&&list(r.look.bag).some(it=>b.mats[it.id]&&!transferable(it)))throw new Error('接建和公产不能投入绑定赠品。')
     if(b.mats?.land_deed)throw new Error('地契不可投入建造。')
     return {path,body:b,title:'营建 · '+modeLabel(path,b.kind),estimate:estimateKey(r,b)}
   }

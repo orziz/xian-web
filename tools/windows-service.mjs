@@ -1,7 +1,7 @@
 // The launcher's redirected input closes when its window or process exits.
 import { createServer } from './server.mjs'
 
-const server = await createServer()
+const server = await createServer({publicPreview:true})
 const host = '127.0.0.1'
 let port = process.argv.includes('--self-test') ? 0 : 37127
 

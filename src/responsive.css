@@ -218,6 +218,7 @@
  .app .brand b{display:none}
  .app .headerIn{gap:3px}
  .app .headTools .iconBtn{width:29px}
+ .app .appBar .headTools .connectBtn span,.app .appBar .headTools .connectBtn em{display:none}
  .app .nearby .tabs{gap:6px}
  .app .tabs.mini button{padding:5px 7px}
  .app .actions .art{width:28px!important;height:28px!important}

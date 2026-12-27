@@ -1,4 +1,5 @@
 import {useState} from 'react'
+import {transferable} from './estate'
 import {type Data,display,fmt,getZone,itemSprite,list,placeSprite,person,seedFace,text,tr} from './model'
 import {type FieldSpec,suggestions} from './commands'
 import {Art,Button,Hint,Pager,Portrait,SearchBox,usePages,useRequest,useUI} from './ui'
@@ -8,7 +9,7 @@ import {archiveItems,contacts,contractOption,distinguish,evidenceOptions,goodsKe
 export type PickerProps={f:FieldSpec;value:any;set:(value:any,option?:Data)=>void;org?:string;context?:Data;source?:Data[]}
 export function Picker(props:PickerProps){
   const {r}=useUI(),{context:v,org,f}=props
-  const scope=[r.key,r.look.zone.id,f.kind,f.key,org,v?.partner_id,v?.action,v?.mode,f.kind==='winner'?v?.contract_id:'',f.kind==='link'?v?.name:''].join('|')
+  const scope=[r.key,r.look.zone.id,f.kind,f.key,f.key==='root_id'?v?.crop:'',org,v?.partner_id,v?.action,v?.mode,f.kind==='winner'?v?.contract_id:'',f.kind==='link'?v?.name:''].join('|')
   return <PickerBody {...props} key={scope}/>
 }
 function PickerBody({f,value,set,org,context:v={},source}:PickerProps){
@@ -67,6 +68,7 @@ function PickerBody({f,value,set,org,context:v={},source}:PickerProps){
       const arrays=['array','soul','auto'].includes(v.mode)?list(r.look.here.arrays).map(o=>({...o,detail:'阵眼'})):[]
       return [...(v.mode==='erase'?[own]:[]),...arrays,...bag,...(v.mode==='soul'?list(r.look.here.ground).map(o=>({...o,detail:'地面'})):[])]
     }
+    if(f.key==='root_id'&&v.kind==='garden')return list(r.look.bag).filter(o=>(o.key||o.item_key)===(v.crop||'spirit_herb')&&o.qty>0&&!o.eq&&(!(v.parent_id||v.org_id)||transferable(o)))
     if(f.key==='catalyst')return list(r.look.bag).filter(o=>v.mats?.[o.id]||v.mats?.[o.key])
     if(joinRoster){
       const roster=data?.org||data

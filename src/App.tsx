@@ -1,6 +1,7 @@
 import React,{useEffect,useState,useRef,useSyncExternalStore} from 'react'
 import {AlertCircle,ArrowLeft,ArrowRight,BookOpen,Check,ChevronLeft,ChevronRight,CircleHelp,Command as Cmd,Compass,Eye,Feather,Flag,Globe2,KeyRound,Layers,LockKeyhole,LogIn,Menu,MessagesSquare,MoreHorizontal,RefreshCw,ScrollText,Search,Settings2,ShieldCheck,Sparkles,UserRound,Users,X} from 'lucide-react'
 import {game} from './store'
+import {Welcome,Resources,protocol} from './Official'
 import {CatalogNotice} from './ui'
 import {type Page,type Data,panels,clock,currentZone,errText,fmt,person,statusOf,text,stored,save,list} from './model'
 import {type UI,type Layer,Button,Busy,Copy,Ctx,Details,Dialog,Empty,Field,Hint,IconBtn,Line,Mark,Portrait,Raw,Row,Tag,Tabs,Title,Hours,Choices,Pager,usePages,useRequest,useUI} from './ui'
@@ -32,12 +33,13 @@ function Header({refresh,syncing}:{refresh:()=>void;syncing:boolean}){
     <div className="headTools">
       <button className={'connectBtn'+(!r.demo?' online':'')} onClick={()=>open(r.demo?'login':'roles')}><i/>{r.demo?<><span>演练</span><em/>接入角色</>:<>已连接<ChevronRight size={14}/></>}</button>
       <IconBtn label="刷新" icon={RefreshCw} className={syncing?'rotating':''} onClick={refresh} disabled={syncing}/>
+      <IconBtn label="官方资源" icon={BookOpen} onClick={()=>open('resources')}/>
       <IconBtn label="设置与帮助" icon={Settings2} onClick={()=>open('settings')}/>
       <IconBtn label="全部功能" className="headMenu" icon={Menu} onClick={()=>open('menu')}/>
     </div>
   </div></header>
   <div className="mobileBar">
-    <button onClick={()=>open('me')} className="pocket"><Portrait n={r.face} size={40}/><div><b>{person(r)}</b><span>{text(r.look.me.realm)}</span></div></button>
+    <button onClick={()=>open('me')} className="pocket"><Portrait n={r.face} size={40}/><div><b>{person(r)}</b><span>{r.demo?'演练 · ':''}{text(r.look.me.realm)}</span></div></button>
     <button className="pocketStat" onClick={()=>open('me')}><span>精力 <b>{fmt(r.look.me.stamina)}/{fmt(r.look.me.max_stamina??100)}</b></span><span>灵石 <b>{fmt(r.look.me.stones)}</b></span></button>
     <IconBtn icon={Users} label="角色管理" onClick={()=>open('roles')}/>
   </div>
@@ -70,9 +72,9 @@ function Settings(){
   const [reset,ask]=useState(false)
   const direct=location.hostname==='xian.orzi.me'||location.protocol.endsWith('extension:')
   return <Dialog title="设置与帮助">
-    <div className="rowBetween"><h3>云游录 · 星枢仙界客户端</h3><Tag>1.2.0</Tag></div>
-    <p className="note">独立玩家客户端 · {direct?'官网直连':location.protocol==='file:'?'单文件演练':'同源接入'} · {r.demo?'本地示例':r.snap.version}</p>
-    <label className="setting"><span>前台自动刷新<small>仅刷新当前正式角色，页面隐藏时暂停。</small></span><input type="checkbox" checked={game.auto} onChange={()=>game.toggle()}/></label>
+    <div className="rowBetween"><h3>《星枢仙界》官方开源网页客户端 · 云游录</h3><Tag>1.2.0</Tag></div>
+    <p className="note">协议 v{protocol} · {direct?'官网直连':location.protocol==='file:'?'单文件演练':'同源接入'} · {r.demo?'本地示例':r.snap.version}</p>
+    <label className="setting"><span>前台自动刷新<small>当前正式角色接收实时推送，断线时轮询。隐藏页面即暂停。</small></span><input type="checkbox" checked={game.auto} onChange={()=>game.toggle()}/></label>
     <label className="setting"><span>技术模式<small>显示原始数据，允许为未列出的对象手填编号。</small></span><input type="checkbox" checked={game.technical} onChange={()=>{game.technical=!game.technical;save('technical',game.technical?'1':'0');game.changed()}}/></label>
     <label className="setting"><span>加大正文字号</span><input type="checkbox" checked={dense} onChange={()=>{save('large',!dense?'1':'0');set(!dense);game.changed()}}/></label>
     <label className="setting"><span>减少动效</span><input type="checkbox" checked={quiet} onChange={()=>{save('quiet',!quiet?'1':'0');reduce(!quiet);game.changed()}}/></label>
@@ -83,20 +85,19 @@ function Settings(){
     <p className="note">在「此间」点场景标记或周遭列表查看对象。点头像可看角色完整数据。在「指挥」中选择自己的其他角色，预览后统一下令。</p>
     <Line label="键盘">1–8 切换主栏 · M 地图 · Q 妖兽图鉴 · F 全景 · C 私信 · I 行囊 · T 指挥 · R 刷新 · Esc 返回</Line>
     <Line label="连接">上次更新 {clock(r.updated)} · {r.demo?'演练数据':r.invalid?'凭证失效':r.warning?'待检查':'正常'}</Line>
-    <div className="buttonRow links">{[['','官网'],['skill.md','接入指南'],['physics.md','玩法规则'],['changelog.md','更新日志']].map(([a,b])=><a href={'https://xian.orzi.me/'+a} target="_blank" rel="noopener noreferrer" key={a}>{b} ↗</a>)}</div>
+    <Resources/>
+    <p className="note">感谢原版云游录与星枢观景台的创作者。</p>
     <small className="muted">画面为原创场景示意。游戏规则、资源、交易和战斗由星枢仙界服务器结算。</small>
   </Dialog>
 }
 function World(){
   const {game,open}=useUI()
-  const {busy,value,error,reload}=useRequest(async signal=>{
-    const d=await game.api.call('public','','snapshot',{params:{panel:'here'},signal})
-    if(!d.snapshot?.zones)throw new Error('未收到公开世界数据。')
-    return d.snapshot
-  },[])
+  const {busy,snap:value,error}=game.publicView
+  useEffect(()=>{void game.publicSnapshot()},[game])
+  const reload=()=>void game.publicSnapshot(true)
   const events=usePages(list(value?.events),8)
   return <Dialog title="正式服公开世界" wide footer={<><Button onClick={reload} icon={RefreshCw}>重新连接</Button><Button kind="primary" icon={LogIn} onClick={()=>open('login')}>接入角色</Button></>}>
-    {busy?<Busy label="正在连接 xian.orzi.me…"/>:error?<Hint bad>{error}</Hint>:<>
+    {busy||(!value&&!error)?<Busy label="正在连接 xian.orzi.me…"/>:error?<Hint bad>{error}</Hint>:<>
       <Hint>已连接 · v{value?.version} · {value?.world_time} · 在世 {value?.population} 人</Hint>
       <Atlas publicSnap={value}/>
       <Raw data={value?.conservation} label="世界账本"/>
@@ -133,6 +134,7 @@ function Overlay({layer}:{layer:Layer}){
   const {r,form,go}=useUI()
   switch(layer.kind){
     case 'menu':return <MenuSheet/>
+    case 'resources':return <Dialog title="官方资源"><Resources/></Dialog>
     case 'settings':return <Settings/>
     case 'login':return <Connect tab={p.tab}/>
     case 'world':return <World/>
@@ -209,7 +211,23 @@ export function App(){
     const ticker=setInterval(()=>{if(!document.hidden&&game.auto&&!game.sending)sync()},r.look.combat?5000:18000)
     document.addEventListener('visibilitychange',visible)
     return ()=>{clearInterval(ticker);document.removeEventListener('visibilitychange',visible)}
-  },[key,panel,!!r.look.combat,game.auto,r.invalid])
+  },[key,panel,!!r.look.combat,game.auto,!!r.invalid])
+  useEffect(()=>{
+    if(r.demo||r.invalid||!game.auto)return
+    let stop:(()=>void)|undefined
+    const leave=()=>{stop?.();stop=undefined}
+    const visible=()=>{if(document.hidden)leave();else stop??=game.listen(key)}
+    visible()
+    document.addEventListener('visibilitychange',visible)
+    window.addEventListener('pagehide',leave)
+    window.addEventListener('pageshow',visible)
+    return ()=>{
+      leave()
+      document.removeEventListener('visibilitychange',visible)
+      window.removeEventListener('pagehide',leave)
+      window.removeEventListener('pageshow',visible)
+    }
+  },[key,game.auto,!!r.invalid])
   useEffect(()=>{
     const locked=stack.length>0
     if(!locked)return
@@ -244,6 +262,7 @@ export function App(){
       <div className={'frame'+(expanded?' expanded':'')}>
         <aside className="side left"><Profile/><Allies/><WorldMeta/></aside>
         <main>
+          {page==='home'&&r.demo&&<Welcome/>}
           <div className="mobileOnly"><HealthBar/></div>
           {r.look.combat&&page!=='combat'&&page!=='home'&&<div className="warning"><Flag size={15}/><span>正在交锋 · 第 {r.look.combat.round} 轮</span><Button kind="tiny" onClick={()=>go('combat')}>回到战场</Button></div>}
           {r.warning&&<div className="warning"><AlertCircle size={17}/><span>{r.warning}</span><Button kind="tiny" onClick={r.invalid?()=>open('login'):refresh}>{r.invalid?'重新接入':'刷新'}</Button></div>}

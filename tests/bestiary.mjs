@@ -19,6 +19,7 @@ const server=await createServer({request:async(url,init)=>{
   pools.push({id:'pool_ore',name:'玄铁矿',type:'resource'})
   const ok=data=>Response.json({ok:true,data})
   const endpoint=new URL(url).pathname
+  if(endpoint==='/api/stream')return new Response(': ping\n\n',{headers:{'Content-Type':'text/event-stream'}})
   if(init.method!=='GET'||!['/api/look','/api/snapshot','/api/messages'].includes(endpoint))unexpected.push(init.method+' '+endpoint)
   if(endpoint==='/api/snapshot')return ok({snapshot:{zones,world_epoch:epoch},look:{zone:field?zones.field:zones.market,me},here:{pools}})
   return ok({})

@@ -28,6 +28,7 @@ async function check(owner,width){
     if(new Headers(init.headers).get('authorization')!=='Bearer '+token||url.href.includes(token))errors.push('模拟身份异常')
     if(init.method==='POST')writes.push({op,body:JSON.parse(init.body)})
     switch(op){
+      case 'GET /api/stream':return new Response(': ping\n\n',{headers:{'Content-Type':'text/event-stream'}})
       case 'GET /api/snapshot':return ok({revision:'demo',snapshot:{world_epoch:'test',zones:{[zone.id]:zone}},
         look:{me,zone,bag:[],unread_dms:0},here:{people:[],pools:[],places:[]}})
       case 'GET /api/messages':return ok({messages:[]})

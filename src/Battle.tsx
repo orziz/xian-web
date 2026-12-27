@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState} from 'react'
 import {Activity,ArrowRight,ChevronDown,Clock3,Crosshair,DoorOpen,Eye,Flag,Flame,HandHeart,HeartPulse,History,RefreshCw,Shield,ShieldCheck,Swords,Target,Timer,Wind,Zap} from 'lucide-react'
-import {type BattleReceipt,battleName as nameOf,beginBattle,latestReceipt} from './battleHistory'
+import {type BattleReceipt,battleName as nameOf,beginBattle,latestReceipt,openingStrikes} from './battleHistory'
 import {endPractice,roundKey,startPractice} from './practice'
 import {type Data,type Role,display,list,fmt,text,tr,person,getZone,seedFace,itemSprite,classify,isSafe} from './model'
 import {Button,Title,Row,Art,Portrait,Raw,Empty,Hint,Tag,Field,IconBtn,Line,Tabs,Pager,usePages,useUI} from './ui'
@@ -93,6 +93,7 @@ function Battlefield({battle:b}:{battle:Data}){
       </div>
       <div className="battleMetrics"><span><Flame size={15}/>气势 <b>{fmt(b.momentum)}</b></span><span>精力 <b>{fmt(r.look.me.stamina)}</b></span><span>本场已付 <b>{fmt(b.effort_paid??0)} 精</b></span><IconBtn label="同步战况" icon={RefreshCw} onClick={sync}/></div>
       <div className="battleBody">
+        {openingStrikes(r).map((line,i)=><Hint key={i}>{line}</Hint>)}
         <div className="battleHealth"><HealthBar/></div>
         {b.drill&&<div className="drillLabel">脚本演练 · 固定示例战报，不消耗真实资源，不预测胜负</div>}
         <div className="rowBetween"><h3>选择目标</h3><small>{b.submitted?'已选'+modeName(b.action)+'，仍可突围':'全员表态即结算'}</small></div>
@@ -144,6 +145,7 @@ export function ResultCard({saved}:{saved?:BattleReceipt}){
   return <section className={'card battleReceipt'+(won===false?' lost':'')} aria-label="战斗回执">
     <div className="rowBetween"><h2><Swords size={21}/>{title}</h2>
       <Tag tone={won===false?'red':'gold'}>{r.demo?'演练回执':'战斗回执'}</Tag></div>
+    {receipt.strikes?.map((line,i)=><p key={i}>{line}</p>)}
     <div className="receiptMeta">{[target,round?'第 '+round+' 轮':'',at].filter(Boolean).join(' · ')}</div>
     {rewards.length>0&&<div className="receiptLoot">{loot.items.map(({label,value},i)=>
       <div key={i}>{label} <strong>{value}</strong></div>)}</div>}

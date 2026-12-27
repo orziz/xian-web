@@ -2,7 +2,8 @@ import {useEffect,useRef,useState,useId} from 'react'
 import {AlertTriangle,ArrowRight,Check,ChevronDown,Eye,FileText,FlaskConical,Minus,Plus,Save,Send,Trash2,X} from 'lucide-react'
 import {type Data,type Command,type Report,display,errText,fmt,getQty,getZone,isSafe,itemSprite,placeSprite,list,person,save,stored,text,tr,seedFace,withoutSecrets} from './model'
 import {type FieldSpec,verbs,translate,defaults,fields,command,parseMats,suggestions,rights,modeLabel} from './commands'
-import {Art,Button,Busy,Copy,Details,Dialog,Empty,Field,Hint,IconBtn,Line,Portrait,Raw,Row,SearchBox,Tabs,Tag,Title,labels,Choices,Pager,usePages,useRequest,useUI} from './ui'
+import {fieldLines} from './receipts'
+import {Art,Button,Busy,Copy,Details,Forming,Dialog,Empty,Field,Hint,IconBtn,Line,Portrait,Raw,Row,SearchBox,Tabs,Tag,Title,labels,Choices,Pager,usePages,useRequest,useUI} from './ui'
 import {namesFor,fieldText,describe,lotDescription,optionName} from './names'
 import {review} from './review'
 import {Journey} from './Map'
@@ -142,8 +143,8 @@ function BuildPreview({initial}:{initial:Data}){
   const q=budget(r,v),view=land(r),formId=useId()
   const outdated=zone!==r.look.zone.id||v.plot_id&&!q.site||q.extra&&!view.extension
   const blocked=outdated||!!q.problem||q.buy&&(q.total==null||!q.site)||!q.buy&&v.kind!=='stele'&&!q.extra&&(!q.site||q.site.vacant===false)
-  const title=q.buy?'购买地契':(q.extra?'接建静室':tr(v.kind))+'预览'
-  const change=(key:string,value:any)=>{set({...v,[key]:value});fail('')}
+  const title=q.buy?'购买地契':(q.extra?(v.kind==='garden'?'接建温室药圃':'接建静室'):tr(v.kind))+'预览'
+  const change=(key:string,value:any)=>{set({...v,...(key==='crop'&&value!==v.crop?{root_id:''}:{}),[key]:value});fail('')}
   const specs=fields('build',v)
   const controls=(keys:string[])=>specs.filter(f=>keys.includes(f.key)).map(f=>
     <Control key={f.key} path="build" f={f} context={v} value={v[f.key]} set={x=>change(f.key,x)}/>)
@@ -158,11 +159,11 @@ function BuildPreview({initial}:{initial:Data}){
       <Ownership values={v} set={v=>{fail('');set(v)}}/>
       {!q.buy&&<>
         <div className="formGrid">{controls(['name','target_zone'])}</div>
-        {v.kind==='garden'&&<CropPicker v={v} change={change}/>}
+        {v.kind==='garden'&&<><CropPicker v={v} change={change}/><div className="formGrid">{controls(['root_id','cultivar'])}</div></>}
         <Button kind="link" aria-pressed={advanced} onClick={()=>show(!advanced)}>{advanced?'收起营建设置':'门禁、铭文与自选用料'}</Button>
         {advanced&&<>
           <p className="note">留空按工料表自动取材。手选时请配齐全部建材，支持的替代品以服务器为准。</p>
-          <div className="formGrid">{controls(['entry_policy','venue_fee_bps','route','charter','root_id','cultivar','mats'])}</div>
+          <div className="formGrid">{controls(['entry_policy','venue_fee_bps','route','charter','mats'])}</div>
         </>}
       </>}
     </form>}
@@ -211,6 +212,7 @@ export function Confirm({cmd}:{cmd:Command}){
       if(zone.current!==r.look.zone.id)throw new Error('位置已改变，请重新核对操作。')
       if(npc&&!r.demo&&!quote.value)throw new Error('未取得正式报价。')
       const res=await game.execute(r.key,quote.value?{...cmd,body:{...cmd.body,expected_unit:quote.value.unit}}:cmd)
+      if(res.data?.forming||fieldLines(res.data).length){set(res);return}
       if(res.ok&&(res.battleReceipt||r.look.combat||res.data?.round_report||res.data?.beast_ambush?.combat)&&['fight','move','use'].includes(cmd.path)){go('combat');if(!res.battleReceipt)notify(res.message);return}
       if(res.ok&&cmd.successPage){go(cmd.successPage);notify(res.message);return}
       if(res.ok&&cmd.path==='say'){close();notify(res.message);return}
@@ -223,6 +225,7 @@ export function Confirm({cmd}:{cmd:Command}){
   const specs=fields(cmd.path,cmd.body)
   const more=Object.keys(clean).filter(k=>!['action','mode','channel','kind','preview'].includes(k)&&!(cmd.estimate&&k==='mats')&&!(k==='mats'&&!Object.keys(clean[k]).length)&&!(Array.isArray(clean[k])&&!clean[k].length&&k!=='perms'))
   return <Dialog title={out?(out.ok?'操作回执':out.unknown?'回执待核对':'操作未完成'):'确认操作'} locked={pending} footer={out?<>
+    {r.look.combat&&<Button onClick={()=>go('combat')}>查看战场</Button>}
     {!out.ok&&<Button onClick={back}>返回检查</Button>}<Button kind="primary" onClick={close}>完成</Button>
   </>:<><Button disabled={pending} onClick={back}>取消</Button><Button kind={isDanger?'danger':'primary'} loading={pending} disabled={check.busy||!!check.error||isDanger&&!ack||npc&&!r.demo&&!quote.value} onClick={send} icon={Check}>{r.demo?'确认演练':'确认执行'}</Button></>}>
     <div className="author"><Portrait n={r.face} size={46}/><div><strong>{person(r)} · {cmd.title}</strong><small>{r.look.me.realm} · {r.look.zone.name}</small></div><Tag tone={r.demo?'gold':''}>{r.demo?'演练':'正式服'}</Tag></div>
@@ -314,7 +317,7 @@ export function Craft(){
   return <div className="sectionStack">
     <section className="card pad">
       <Title icon={FlaskConical} right={<Button kind="tiny" icon={FileText} onClick={()=>open('details',{title:'造物工料',data:r.snap.costs||r.look.recipes||{说明:'请查看完整观测获取当地工料。'}})}>工料表</Button>}>造物坊</Title>
-      {r.look.forming&&(!Array.isArray(r.look.forming)||r.look.forming.length>0)&&<Button onClick={()=>open('details',{title:'正在定形的造物',data:r.look.forming})}>查看定形进度</Button>}
+      <Forming data={r.look.forming}/>
       <form onSubmit={submit}><FormBody path="make" v={v} set={set} craft/>
         {error&&<Hint bad>{error}</Hint>}
         <div className="buttonRow end"><Button icon={Save} onClick={()=>{keep([{...v,savedAt:Date.now()},...saved].slice(0,24))}}>存方</Button>

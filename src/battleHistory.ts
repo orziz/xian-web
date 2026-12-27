@@ -1,13 +1,16 @@
+import {fieldLines} from './receipts'
 import {type Command,type Data,type Role,clock,display,fmt,list,person,text,tr,withoutSecrets} from './model'
 
 type Ledger={
   epoch:unknown
   names:Map<string,string>
   beasts:Set<string>
+  opening?:{id:string;lines:string[]}
   receipt?:BattleReceipt
 }
 export type BattleReceipt={
   title:string;target:string;note:string;at:string;round?:number;won?:boolean
+  strikes?:string[]
   rewards:{label:string;value:string}[];message:string
 }
 
@@ -69,10 +72,15 @@ export function battleName(r:Role,value:unknown,report?:Data,fallback=''){
   if(proper(value)&&!/^[a-z0-9]+(?:[_:#-][a-z0-9]+)+$/i.test(id)&&(!fallback||!/^[a-z0-9_-]+$/i.test(id)))return proper(value)
   return fallback||'未知修士'
 }
+export function openingStrikes(r:Role){
+  const hit=ledger(r).opening
+  return hit&&hit.id===r.look.combat?.id?hit.lines:[]
+}
 export function latestReceipt(r:Role){return ledger(r).receipt}
 export function beginBattle(r:Role){
   const state=ledger(r)
   state.receipt=undefined
+  if(state.opening?.id!==r.look.combat?.id)delete state.opening
   state.names.clear()
   state.beasts.clear()
   captureBattle(r)
@@ -109,7 +117,9 @@ function makeReceipt(r:Role,d:Data,round:Data|undefined,cmd?:Command):BattleRece
   }
   const note=text(d.note||d.summary||d.message||d.outcome,'').replace(/\b(?:pool|beast|mob|monster|npc|p|it|actor|man|manual|sample|demo)[_:#-][\w:#-]+/gi,id=>battleName(r,id,round))
   const message=[title,target,...rewards.map(o=>o.label+' '+o.value),note].filter(Boolean).join(' · ')
-  return {title,won,target,note,at:clock(),round:round?.round,rewards,message}
+  const id=r.look.combat?.id||round?.combat_id
+  const strikes=id&&state.opening?.id===id?state.opening?.lines:fieldLines(d)
+  return {title,won,target,note,at:clock(),round:round?.round,rewards,message,strikes}
 }
 
 // Action receipts carry rewards alongside round_report. Subsequent snapshots can
@@ -118,6 +128,7 @@ export function recordBattle(r:Role,data:Data,cmd?:Command){
   const state=captureBattle(r)
   const combat=data.combat||data.beast_ambush?.combat
   rememberMembers(state,combat)
+  if(combat?.id&&data.beast_ambush?.intercept)state.opening={id:combat.id,lines:fieldLines(data)}
   const round:Data|undefined=data.round_report||combat?.last_round||data.last_round
   if(!round&&(!cmd||!['fight','move','use'].includes(cmd.path)))return
   const actions=list(round?.actions)

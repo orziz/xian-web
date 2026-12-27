@@ -12,13 +12,20 @@ const plot={id:'plot_a_p9',price:302,daily_tax:4,qi:3,def:4}
 let price=302,wildcard=false,bought=false
 const surveyPages=[]
 const plots=()=>({total:8,free_std_count:2,free_std_first:'plot_a_s231',std_deed_price:168,std_daily_tax:2,std_land_fee:0,
-  free_prime:wildcard?[]:[{...plot,price}],plans})
+  free_prime:wildcard?[]:[{...plot,price}],plans,
+  ...(zone.inside?{extension:{parent_id:zone.inside,owner:'actor:'+me.id,build_stones:60,build_items:{spirit_ore:1},daily_upkeep:2,build_sec:45},
+    crops:{tea_leaf:'灵茶叶',spirit_herb:'聚灵草'}}:{})})
 const ok=data=>Response.json({ok:true,data})
 const server=await createServer({request:async(input,init)=>{
   const url=new URL(input),op=init.method+' '+url.pathname
+  if(op==='GET /api/health'){
+    if(new Headers(init.headers).has('authorization'))errors.push('能力检查不应带凭证')
+    return ok({production_2701:true})
+  }
   if(new Headers(init.headers).get('authorization')!=='Bearer '+token||url.href.includes(token))errors.push('模拟身份异常')
   if(init.method==='POST')writes.push({op,body:JSON.parse(init.body)})
   switch(op){
+    case 'GET /api/stream':return new Response(': ping\n\n',{headers:{'Content-Type':'text/event-stream'}})
     case 'GET /api/snapshot':return ok({revision:'test',snapshot:{world_epoch:'estate',zones:{[zone.id]:zone}},look:{me,zone},here:{people:[],pools:[],places:[]}})
     case 'GET /api/messages':return ok({messages:[]})
     case 'GET /api/look':{
@@ -26,10 +33,11 @@ const server=await createServer({request:async(input,init)=>{
       const page=Number(url.searchParams.get('page')||1)
       if(url.searchParams.get('all')!=='1')errors.push('工料需要完整观测')
       surveyPages.push(page)
-      return ok({zone,me,here:{plots:plots()},bag:[{name:'灵矿石',id:'it_'+page,key:'spirit_ore',qty:page===1?2:5},...(bought&&page===2?[{id:'it_x',key:'land_deed',name:'九号地契',qty:1,kind:'deed'}]:[])],more:{bag:page===1?1:0}})
+      return ok({zone,me,here:{plots:plots()},bag:[{name:'灵矿石',id:'it_'+page,key:'spirit_ore',qty:page===1?2:5},...(zone.inside&&page===2?[{name:'灵茶叶',id:'it_leaf',key:'tea_leaf',qty:2}]:[]),...(bought&&page===2?[{id:'it_x',key:'land_deed',name:'九号地契',qty:1,kind:'deed'}]:[])],more:{bag:page===1?1:0}})
     }
     case 'POST /api/build':{
       if(writes.length===1)return ok({failed:true,note:'动土失稳，未建成。'})
+      if(writes.length===3)return ok({type:'place',kind:'garden',name:'听雨园',place_id:'pl_garden',built:true,under_construction:true,build_sec:135})
       wildcard=true
       bought=true
       return ok({type:'plot',plot_id:plot.id,deed_id:'it_x',name:'九号地',price,daily_tax:4})
@@ -103,6 +111,25 @@ try{
   assert.match(await d.innerText(),/150 石/)
   assert.doesNotMatch(await d.innerText(),/it_x|plot_a_p9/)
   assert.ok(surveyPages.includes(2))
+  await hit('返回选址')
+  zone.inside='pl_cave'
+  plans.garden={build_stones:120,build_items:{spirit_ore:4,spirit_herb:2},daily_upkeep:4,build_sec:90}
+  await main.locator('.estateTop button').click()
+  await main.locator('.planTile').filter({hasText:'接建温室药圃'}).click()
+  assert.match(await d.innerText(),/共用地契 0 石/)
+  assert.match(await d.innerText(),/工费 180 石/)
+  await hit('灵茶叶')
+  await d.getByRole('textbox').first().fill('听雨园')
+  await d.locator('.picker .pickTiles button').filter({hasText:'灵茶叶'}).first().click()
+  await d.getByRole('textbox').last().fill('雨前')
+  await hit('核对建造')
+  await hit('确认执行')
+  await d.getByText(/已开工/).first().waitFor()
+  assert.equal(writes.length,3)
+  const {idem_key:requestId,...garden}=writes[2].body
+  assert.ok(requestId)
+  assert.deepEqual(garden,{kind:'garden',name:'听雨园',parent_id:'pl_cave',crop:'tea_leaf',root_id:'it_leaf',cultivar:'雨前',
+    mats:{spirit_ore:5,tea_leaf:1,it_leaf:1}})
   assert.deepEqual(errors,[])
-  console.log('合成接口通过：跨页行囊合计、未成回执、变价与被占拦截、选地免填编号、提交与刷新')
+  console.log('合成接口通过：跨页行囊合计、未成回执、变价与被占拦截、选地免填编号、温室接建与母本投料、开工回执')
 } finally{await browser.close();server.close()}

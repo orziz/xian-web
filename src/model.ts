@@ -4,14 +4,15 @@ import atlas from './zones.json'
 export type Data = Record<string, any>
 export type Panel = 'here'|'bag'|'deal'|'org'|'fight'|'say'
 export type Page = 'home'|'map'|'bag'|'make'|'market'|'org'|'combat'|'chat'|'team'|'train'|'feed'
+// 'here' includes the bag and custody times. 'bag' omits forming lots.
 export const panels: Record<Page, Panel> = {
-  home:'here',map:'here',bag:'bag',make:'bag',market:'deal',org:'org',
+  home:'here',map:'here',bag:'here',make:'here',market:'deal',org:'org',
   combat:'fight',chat:'say',team:'here',train:'bag',feed:'here'
 }
 export type Zone = Data & {id:string; name:string; safety:string; x:number; y:number; ring:number; biome:string}
 export type Snapshot = Data & {zones:Record<string,Zone>; world_time?:string; zone_counts?:Record<string,Data>}
 export type Look = Data & {me:Data; zone:Data; here:Data; bag?:Data[]}
-export type Log = {receipt?:import('./battleHistory').BattleReceipt;at:string; title:string; message:string; ok:boolean; data?:Data}
+export type Log = {epoch?:string;receipt?:import('./battleHistory').BattleReceipt;at:string; title:string; message:string; ok:boolean; data?:Data}
 export type Role = {
   deedReceipts?:Map<string,Data>
   reports?:Data[];effects?:Data; effectsAt?:number; effectsError?:boolean

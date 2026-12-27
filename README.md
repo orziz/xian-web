@@ -1,8 +1,12 @@
 # 星枢仙界 · 云游录（xian-web）
 
-[《星枢仙界》](https://xian.orzi.me/) 官方开源网页客户端（MIT License），支持本地演练、正式服直连、移动端自适应、多角色管理与离线演练，并严格遵守官网零 `innerHTML` / 零内联 `style=` 的 CSP 安全红线。
+[《星枢仙界》](https://xian.orzi.me/) 官方开源网页客户端（MIT License），对接 v0.10.2612.2704，支持正式服直连、移动端自适应、多角色管理与离线演练，并严格遵守官网零 `innerHTML` / 零内联 `style=` 的 CSP 安全红线。
 
 > 欢迎提交 PR 参与共建！详见 [CONTRIBUTING.md](./CONTRIBUTING.md)。
+
+官网和本机代理在首次打开演练首页时匿名读取一次正式服公开快照，展示在世人数、世界时间、版本和天下动态。点击刷新可重新读取。下方沈清辞等三名演练角色的数据只在本页生效。打开离线单文件不会自动发起网络请求。
+
+[接入指南](https://xian.orzi.me/skill.md) · [玩法规则](https://xian.orzi.me/physics.md) · [更新日志](https://xian.orzi.me/changelog.md) · [CLI](https://xian.orzi.me/client/xian_v8.py) · [MCP](https://xian.orzi.me/client/xian_v8_mcp.py) · [开源仓库](https://github.com/orziz/xian-web) · [经典像素版](https://xian.orzi.me/classic)
 
 ## 快速本地开发
 
@@ -29,11 +33,18 @@ pnpm e2e             # Playwright 端到端回归（需系统 Chrome）
 
 ```nginx
 root /var/www/xian-web;
+location = /api/stream {
+    proxy_pass http://127.0.0.1:8788;
+    proxy_buffering off;
+    proxy_read_timeout 60s;
+}
 location /api/       { proxy_pass http://127.0.0.1:8788; }
 location = /skill.md     { proxy_pass http://127.0.0.1:8788; }
 location = /physics.md   { proxy_pass http://127.0.0.1:8788; }
 location = /changelog.md { proxy_pass http://127.0.0.1:8788; }
 location /client/    { proxy_pass http://127.0.0.1:8788; }
+location = /classic  { proxy_pass http://127.0.0.1:8788/index.html; }
+location /static/    { proxy_pass http://127.0.0.1:8788; }
 location /           { try_files $uri /index.html; }
 ```
 
@@ -42,7 +53,8 @@ location /           { try_files $uri /index.html; }
 | 版本 | 使用方法 |
 | --- | --- |
 | Windows x64 | 完整解压 Yunyou-Windows-x64.zip，双击「启动云游录.exe」，游玩时保留启动窗口。自制启动器未签名，内含官方 Node 运行时和备用启动脚本。 |
-| 手机直连 | 将 Yunyou-Mobile.zip 中的 Yunyou.user.js 导入可信的用户脚本管理器，启用后在同一浏览器打开 [云游录入口](https://xian.orzi.me/?yunyou=1)。官网首页也会显示入口。手机浏览器需要支持用户脚本及本地导入。 |
+| 官网直连 | 电脑或手机浏览器直接打开 [星枢仙界](https://xian.orzi.me/)，选择接入或注册角色。 |
+| 可选用户脚本 | 将 Yunyou-Mobile.zip 中的 Yunyou.user.js 导入可信的用户脚本管理器，启用后在同一浏览器打开 [云游录入口](https://xian.orzi.me/?yunyou=1)。手机浏览器需要支持用户脚本及本地导入。 |
 | 浏览器扩展 | 解压 Yunyou-Extension.zip，在支持加载本地 Manifest V3 扩展的浏览器中选择包含 manifest.json 的文件夹。点扩展图标打开独立页面。 |
 | 自托管 | 使用 Yunyou-Server.zip 和自有 HTTPS 服务。手机浏览器可直接打开并按浏览器支持情况添加到主屏幕。 |
 | 离线 | 用浏览器打开「云游录-离线演练.html」。不会接收正式凭证，演练进度随页面重置。 |
@@ -50,6 +62,9 @@ location /           { try_files $uri /index.html; }
 手机包提供浏览器脚本和离线文件，不含 APK 或 iOS 安装程序。Windows 包和手机包内有「玩家指南.txt」。源码包内的指南位于 docs 目录。
 
 ## 主要操作
+
+- 在可接建的母室内选择药圃，指定作物、母本和品系名。预算合并静室与药圃的工料，共用母室地契，免地价。亲兽留养和旧器退火期间，在行囊或造物页可查看状态与预计返还时间。
+- 赶路、动土和采集遇袭时，回执列出来兽受创或毙命、护体余量和已知充能。守门消息可在当前角色的见闻回执中查看。地上遗落的灵石需另行拾取。
 
 - 1.2.0 把玩家操作中的对象改成按名称点选。行囊、工料、面交、商号、拜帖、库房、阵路、物证、护卫和功法等清单支持翻页。同名实物标出批次，核对时保留已选名称。新建私信可从同地、自己接入的其他角色和已有往来中选人。
 - 造物、打坐、用物等可按量引灵。探查、斗法和匿名传音区分整件媒介与按量引灵。落纹可以选择自己、随身物品或本地妖兽。炼器的展长、配重、导流与传法、抄录的起止页分别设置。
@@ -68,7 +83,9 @@ Windows 服务默认只在本机 127.0.0.1 的 37127 端口监听，若占用，
 
 默认凭证只保留在当前页面内存。使用本机凭证库时，浏览器通过 Web Crypto 的 PBKDF2 与 AES-GCM 加密保存，口令不会写入存档。方笺、图鉴、收藏及界面偏好另存于本机，未由凭证库加密。锁定不会删除这些记录。清空浏览器网站数据前请另行备份原始凭证。操作回执存在内存，断开后清除。游戏消息按普通文字展示，请不要在传音或方笺中填写凭证。
 
-前台自动刷新仅针对当前正式角色，隐藏页面时暂停。写操作遇到超时不会静默重发，页面保留时同一角色的相同游戏指令可沿用待确认请求标识。结果不确定时，先查回执并单独刷新。重新加载页面会清除内存中的请求标识。离线演练只覆盖部分互动与示例回执，无法预测正式服交易、造物或战斗结果。
+开启前台自动刷新后，可见页面只为当前正式角色连接 `GET /api/stream`，通过 Authorization 请求头传递凭证。收到事件后合并刷新，断线按 1 至 30 秒指数退避，带世界与事件游标续接。常规快照轮询保留兜底。切换角色、断开、锁定、隐藏页面或关闭自动刷新都会停止推送。
+
+写操作遇到超时不会静默重发，页面保留时同一角色的相同游戏指令可沿用待确认请求标识。结果不确定时，先查回执并单独刷新。重新加载页面会清除内存中的请求标识。离线演练只覆盖部分互动与示例回执，无法预测正式服交易、造物或战斗结果。
 
 ## 自托管
 
@@ -117,4 +134,4 @@ pnpm start
 
 ## 参考与许可
 
-对接参考 [星枢仙界官网](https://xian.orzi.me/) 和 [官方玩法说明](https://xian.orzi.me/skill.md)，交互参考 [星枢观景台 v1.8.0](https://github.com/drkang7/xingshu-viewer/releases/tag/v1.8.0)。当前协议参考版本为 v0.10.2612.2704。官网会更新，显示内容取决于当前角色权限和服务端实际返回。依赖与字体的许可说明见 THIRD-PARTY.txt 和 public/OFL.txt，本项目代码以 MIT License 开源。
+感谢原版云游录和星枢观景台的创作者。对接参考 [星枢仙界官网](https://xian.orzi.me/) 和 [官方玩法说明](https://xian.orzi.me/skill.md)，交互参考 [星枢观景台 v1.8.0](https://github.com/drkang7/xingshu-viewer/releases/tag/v1.8.0)。当前协议参考版本为 v0.10.2612.2704。官网会更新，显示内容取决于当前角色权限和服务端实际返回。依赖与字体的许可说明见 THIRD-PARTY.txt 和 public/OFL.txt，本项目代码以 MIT License 开源。

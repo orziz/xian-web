@@ -8,7 +8,7 @@ import {type Role,type Data,type Command,list,maybeList,fmt,text,tr,getZone} fro
 function features({path,body:b}:Command){
   const required:Record<string,string>={}
   if(path==='make'&&(b.base||b.recast||b.separate||b.catalyst)||
-     path==='build'&&(b.root_id||b.cultivar||b.kind==='manage'&&b.crop)||
+     path==='build'&&(b.root_id||b.cultivar||b.kind==='garden'&&b.parent_id||b.kind==='manage'&&b.crop)||
      path==='contract'&&(b.fertile||b.min_condition))required.production_2701='进阶造物与品相要求'
   if(path==='make'&&b.shape)required.weapon_shape='兵器形制'
   if(path==='use'&&(['inscribe','erase'].includes(b.mode)||b.host_id)||path==='trade'&&b.inscribe)required.living_arrays='纹阵'

@@ -42,6 +42,7 @@ const fixture=()=>{
     if(url.origin!==official||url.href.includes(pretendKey)||headers.has('cookie'))return reject('非预期地址、查询串或 Cookie')
     if(headers.get('authorization')!=='Bearer '+pretendKey)return reject('请求未使用演示凭证')
     switch(route){
+      case 'GET /api/stream':return new Response(': ping\n\n',{headers:{'Content-Type':'text/event-stream'}})
       case 'GET /api/snapshot': {
         const panel=params.get('panel')
         if(!['here','fight','bag','deal','org','say'].includes(panel))return reject('未知面板')

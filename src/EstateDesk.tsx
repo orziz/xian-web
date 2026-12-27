@@ -49,14 +49,14 @@ function SelectedSite({site:s}:{site:Site}){
 }
 
 function planValues(r:Role,s:Site|undefined,kind:string):Data{
-  if(kind==='extension')return {kind:'room',parent_id:r.look.zone.inside}
+  if(kind==='extension'||kind==='greenhouse')return {kind:kind==='greenhouse'?'garden':'room',parent_id:r.look.zone.inside}
   if(kind==='stele')return {kind}
   return {kind,plot_id:s?.id,org_id:s?.org}
 }
 function Catalogue({view,site}:{view:View;site?:Site}){
   const {r,form}=useUI()
   const options=Object.keys(structures).filter(k=>view.plans[k])
-  if(view.extension)options.splice(2,0,'extension')
+  if(view.extension)options.splice(2,0,'extension',...(view.plans.garden?['greenhouse']:[]))
   const page=usePages(options,6,r.look.zone.id)
   return <section className="catalogue" id="catalogue">
     <Title icon={House} right={<small>选建筑看工料</small>}>营建图册</Title>
@@ -66,7 +66,7 @@ function Catalogue({view,site}:{view:View;site?:Site}){
       const values=planValues(r,site,id)
       const q=budget(r,values,view),kind=values.kind
       const short=q.rows?.filter(m=>m.missing).length
-      const label=id==='extension'?'接建静室':tr(kind)
+      const label=id==='extension'?'接建静室':id==='greenhouse'?'接建温室药圃':tr(kind)
       const reason=q.extra?'共用母室地契':kind==='stele'?'不占地':kind==='hall'&&!values.org_id?'组织专属':!site?'待选址':site.vacant===false?'请另选空地':q.total==null?'待核价':''
       const status=reason||(q.missing?'差 '+stones(q.missing):short?'缺 '+short+' 种材料':(q.missing==null||!q.rows||q.rows.some(m=>m.missing==null))?'库存待查':'工料齐备')
       return <button type="button" className="planTile" key={id} onClick={()=>form('build',values)}>
@@ -166,7 +166,7 @@ export function Bill({values:b,preview=false}:{values:Data;preview?:boolean}){
   const {r,game}=useUI()
   const q=budget(r,b),s=q.site
   const price=q.buy?'地契价':q.extra?'共用地契':b.kind==='stele'?'不占地':'地价'
-  const title=q.buy?'购买地契':q.extra?'接建静室':tr(b.kind)
+  const title=q.buy?'购买地契':q.extra?(b.kind==='garden'?'接建温室药圃':'接建静室'):tr(b.kind)
   return <div className="estimate">
     {preview&&<div className="buildShow"><BuildingArt kind={b.kind}/><div>
       <strong>{q.buy?q.label:title}</strong>
@@ -177,8 +177,9 @@ export function Bill({values:b,preview=false}:{values:Data;preview?:boolean}){
       <div><span>{q.buy?'购买地契':'动土合计'}</span><strong>{stones(q.total)}</strong><b className={q.missing?'rust':'ink'}>{gap(q.missing,' 石')}</b></div>
       <div><span>{price} {stones(q.landCost)}{!q.buy&&' ＋ 工费 '+stones(q.work)}</span></div>
       <div><span>{q.payer}</span><b>持有 {stones(q.funds)}</b>{!q.publicFunds&&!!r.look.me.starter_stones&&<small>另有赠石 {fmt(r.look.me.starter_stones)}</small>}</div>
-      <div>{q.buy?'空置日税 '+stones(q.tax):<><span>{q.extra?'增加日维护':'基础日维护'} {stones(q.upkeep)}</span><span><Clock3 size={13}/> 工期 {duration(q.seconds)}</span></>}</div>
+      <div>{q.buy?'空置日税 '+stones(q.tax):<><span>{q.extra?'增加日维护':'基础日维护'} {stones(q.upkeep)}</span><span><Clock3 size={13}/> 工期 {q.extra&&b.kind==='garden'?'约 ':''}{duration(q.seconds)}</span></>}</div>
     </div>
+    {q.extra&&b.kind==='garden'&&<p className="estateNote">药圃与接建工料合计，免地价。用两株真种，接建不能用绑定赠品。</p>}
     {!q.buy&&<><MaterialRows rows={q.rows} label="所需材料"/>
       {q.selected&&<><p className="note">上表为标准配方，以下为实际指定的全部投料。替代品由服务器判定。</p><MaterialRows rows={q.selected} label="自选投料"/></>}
       {r.look.more?.bag>0&&<Hint bad>未取得完整行囊，库存与缺口待核对。</Hint>}

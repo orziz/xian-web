@@ -4,18 +4,38 @@ import {recordSightings} from './Bestiary'
 import {Api,ApiError,mergeSnapshot,seal,unseal} from './api'
 import {captureBattle,beginBattle,recordBattle} from './battleHistory'
 import {demoRead,demoWrite,examples} from './demo'
+import {fieldLines} from './receipts'
+import {follow,type Resume} from './stream'
 import {roundKey} from './practice'
 import {estateReceipt,estimateKey,survey,rememberDeed} from './estate'
-import {type Role,type Data,type Panel,type Log,type Report,type Command,uniqueId,stored,save,msg,errText,withoutSecrets,clock,seedFace} from './model'
+import {type Snapshot,type Role,type Data,type Panel,type Log,type Report,type Command,uniqueId,stored,save,msg,errText,withoutSecrets,clock,seedFace} from './model'
 
 export class Game {
   api=new Api()
   roles=examples()
   current=this.roles[0].key
+  private resume=new WeakMap<Role,Resume>()
+  private stopStream?:()=>void
   private secrets=new Map<string,string>()
   private viewVersion=0
   private listeners=new Set<()=>void>()
   private inFlight=new Map<string,AbortController>()
+  readonly publicView:{busy:boolean;snap?:Snapshot;error?:string}={busy:false}
+  async publicSnapshot(force=false){
+    const view=this.publicView
+    if(view.busy||(!force&&(view.snap||view.error)))return
+    view.busy=true
+    delete view.error
+    this.changed()
+    try{
+      const {snapshot}=await this.api.call('public','','snapshot',{params:{panel:'here'}})
+      if(!snapshot?.zones||!Object.keys(snapshot.zones).length)throw new Error('未收到公开世界数据。')
+      view.snap=snapshot
+    }catch(e){
+      delete view.snap
+      view.error=errText(e)
+    }finally{view.busy=false;this.changed()}
+  }
   private pendingLogins=0
   private generation=0
   private serial=0
@@ -38,8 +58,42 @@ export class Game {
   subscribe=(fn:()=>void)=>{this.listeners.add(fn);return ()=>{this.listeners.delete(fn)}}
   version=()=>this.viewVersion
   changed=()=>{this.viewVersion++;this.listeners.forEach(fn=>fn())}
+  listen(key:string){
+    const r=this.get(key)
+    if(r.demo||r.invalid||!this.auto||key!==this.current||document.hidden)return
+    this.stopStream?.()
+    const resume=this.resume.get(r)??{epoch:r.snap.world_epoch}
+    this.resume.set(r,resume)
+    let timer:ReturnType<typeof setTimeout>|undefined
+    const current=()=>this.current===key&&this.has(key)&&!document.hidden&&this.auto&&!r.invalid
+    const queue=()=>{
+      if(timer||!current())return
+      timer=setTimeout(()=>{
+        timer=undefined
+        if(!current())return
+        if(this.sending||this.busy.has(key)||this.inFlight.has(key))return queue()
+        void this.sync(key,undefined,true).catch(()=>{})
+      },1200)
+    }
+    const stop=follow(this.secret(key),r.id,resume,event=>{
+      if(!current())return
+      queue()
+      const lines=fieldLines(event)
+      if(event&&lines.length){
+        this.log(r,{title:'荒野警讯',epoch:resume.epoch,ok:true,message:typeof event.summary==='string'&&event.summary||lines[0],data:withoutSecrets(event)})
+      }
+    })
+    const cancel=()=>{
+      stop()
+      clearTimeout(timer)
+      if(this.stopStream===cancel)this.stopStream=undefined
+    }
+    this.stopStream=cancel
+    return cancel
+  }
   choose(key:string){
     this.get(key)
+    if(key!==this.current)this.stopStream?.()
     this.current=key
     this.changed()
   }
@@ -86,6 +140,7 @@ export class Game {
     const role=this.get(key)
     if(role.demo)return
     if(this.busy.has(key))throw new Error('指令执行期间无法移除这个角色。')
+    if(this.current===key)this.stopStream?.()
     this.inFlight.get(key)?.abort()
     this.inFlight.delete(key)
     this.secrets.delete(key)
@@ -107,6 +162,7 @@ export class Game {
   }
   reset(){
     if(this.busy.size||this.sending)throw new Error('请等待操作完成。')
+    this.stopStream?.()
     this.roles=[...examples(),...this.live]
     this.current=this.roles[0].key
     this.changed()
@@ -141,7 +197,10 @@ export class Game {
     return token
   }
   private fail(r:Role,e:unknown){
-    if(e instanceof ApiError&&e.status===401)r.invalid=true
+    if(e instanceof ApiError&&e.status===401){
+      r.invalid=true
+      if(this.current===r.key)this.stopStream?.()
+    }
     r.warning=errText(e)
     this.changed()
   }
@@ -259,7 +318,7 @@ export class Game {
       if(combatAction)captureBattle(r)
       const data=r.demo?demoWrite(r,cmd.path,cmd.body,this.allies):await this.api.call(key,this.secret(key),cmd.path,{body:cmd.body})
       if(cmd.path==='build'&&!r.demo)rememberDeed(r,cmd.body,data)
-      const receipt=combatAction||data.combat||data.round_report?recordBattle(r,data,cmd):undefined
+      const receipt=combatAction||data.combat||data.beast_ambush||data.round_report?recordBattle(r,data,cmd):undefined
       const ok=!!receipt||!(data.failed||data.trial_interrupted||data.botched||data.interrupted||data.busted||data.won===false)
       const pending=ok&&!!(data.pending||data.under_construction||data.gathering||data.forming)
       const message=receipt?.message||(cmd.path==='build'&&estateReceipt(data))||

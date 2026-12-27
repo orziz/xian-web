@@ -107,3 +107,57 @@ test('完整观测拒绝角色变化，重复分页不得重复计入',async()=>
   assert.equal(a.look.bag.length,r.look.bag.length)
   assert.equal(materials(a,{spirit_ore:4})[0].have,undefined)
 })
+
+test('室内药圃合并工料、共用地契，指定母本消耗实物，接建资格变化即停止',()=>{
+  const r=start()
+  demoWrite(r,'move',{dest:'pl_cloud'})
+  const b={name:'听雨园',kind:'garden',plot_id:'obsolete',org_id:'old',parent_id:'pl_cloud',crop:'tea_leaf',root_id:'it_tea_leaf',cultivar:'雨前'}
+  const cmd=command('build',b,r)
+  assert.deepEqual(cmd.body,{kind:'garden',name:b.name,parent_id:b.parent_id,crop:b.crop,root_id:b.root_id,cultivar:b.cultivar,
+    mats:{wood:7,spirit_ore:1,tea_leaf:1,it_tea_leaf:1}})
+  const q=budget(r,cmd.body)
+  assert.deepEqual([q.work,q.total,q.landCost,q.seconds,q.upkeep,q.funds],[180,180,0,135,6,2600])
+  assert.deepEqual(r.look.here.plots.plans.garden.build_items,{wood:4,spirit_herb:2})
+  assert.throws(()=>command('build',{...b,root_id:'it_lotus'},r),/母本/)
+  assert.throws(()=>command('build',{...b,mats:{tea_leaf:2}},r),/母本/)
+  const before=r.look.here.plots.free_std_count,cash=r.look.me.stones
+  const done=demoWrite(r,'build',cmd.body)
+  assert.equal(done.land_fee,0)
+  assert.equal(done.cultivar_ugc.text,'雨前')
+  assert.equal(r.look.bag.find(o=>o.key==='tea_leaf').qty,10)
+  assert.equal(r.look.me.orgs[0].treasury_stones,2420)
+  assert.equal(r.look.me.stones,cash)
+  assert.equal(r.look.here.plots.free_std_count,before)
+  const parent=r.look.here.places.find(p=>p.id==='pl_cloud')
+  for(const field of ['under_construction','paused']){
+    parent[field]=true
+    assert.ok(!land(r).extension)
+    assert.throws(()=>command('build',b,r),/母室/)
+    assert.throws(()=>demoWrite(r,'build',cmd.body),/母室/)
+    parent[field]=false
+  }
+})
+
+test('个人接建不取赠石与绑定根苗，指定实物与同类通用配料不重复计数',()=>{
+  const r=start()
+  demoWrite(r,'move',{dest:'pl_cloud'})
+  r.demo=false
+  const b={kind:'garden',name:'听雨圃',parent_id:'pl_cloud',crop:'tea_leaf',root_id:'it_tea_leaf'}
+  const {bag,me,here}=r.look
+  here.plots.extension.owner='actor:'+r.id
+  me.stones=200
+  me.starter_stones=30
+  assert.throws(()=>command('build',b,r),/灵石不足/)
+  me.stones=210
+  const root=bag.find(it=>it.id===b.root_id)
+  root.bound=1
+  assert.throws(()=>command('build',b,r),/绑定种苗/)
+  assert.equal(budget(r,b).rows.find(row=>row.key===b.crop).have,0)
+  root.bound=0
+  root.qty=2
+  const q=budget(r,command('build',b,r).body)
+  assert.equal(q.selected.find(row=>row.key===b.crop).have,1)
+  assert.equal(q.selected.find(row=>row.key===root.id).have,2)
+  assert.equal(q.problem,'')
+  assert.equal(q.total,q.funds)
+})
