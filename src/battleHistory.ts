@@ -1,5 +1,5 @@
-import {fieldLines} from './receipts'
-import {type Command,type Data,type Role,clock,display,fmt,list,person,text,tr,withoutSecrets} from './model'
+import { fieldLines } from './receipts'
+import { type Command, type Data, type Role, clock, display, fmt, list, person, text, tr, withoutSecrets } from './model'
 
 type Ledger={
   epoch:unknown

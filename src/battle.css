@@ -49,6 +49,7 @@
 .app .focusSlots button{flex:1}
 .app .focusSlots button+button{border-left:1px solid var(--hair)}
 .app .focusSlots button[aria-pressed=true]{background:var(--jade);color:white}
+.app .focusSlots button:disabled{background:var(--paper2);color:var(--pale)}
 .app .manualStats{color:var(--jade);font-size:var(--sm);margin:9px 0}
 .app .battleLog+.battleLog{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
 .app .battleLog summary{display:flex;align-items:center;gap:9px;cursor:pointer;color:var(--ink);font:700 17px var(--serif);min-height:34px}

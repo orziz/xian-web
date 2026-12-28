@@ -1,9 +1,8 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {build} from 'esbuild'
+import {loadSource} from './load.mjs'
 
-const pack=await build({stdin:{contents:['stream','receipts','battleHistory','api'].map(name=>'export * from "./src/'+name+'.ts"').join('\n'),resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'node'})
-const {readStream,retryDelay,fieldLines,custody,beginBattle,recordBattle,mergeSnapshot}=await import('data:text/javascript;base64,'+Buffer.from(pack.outputFiles[0].contents).toString('base64'))
+const {readStream,retryDelay,fieldLines,custody,beginBattle,recordBattle,mergeSnapshot}=await loadSource('stream','receipts','battleHistory','api')
 
 test('流式 UTF-8、分段 CRLF、多行、心跳、残帧与重连上限',async()=>{
   const input=': ping\r\nevent: hello\r\ndata: {"version":"测试"}\r\n\r\n'+

@@ -1,4 +1,4 @@
-import {type Data,type Role,display,fmt,getZone,list,maybeList,person,text,tr} from './model'
+import { type Data, type Role, fmt, getZone, list, maybeList, person, text, tr } from './model'
 
 // Only keep short public labels from reads made by this role during this connection.
 type Index={epoch:unknown;labels:Map<string,string>;people:Map<string,Data>;places:Map<string,Data>;evidence:Map<string,Data>}
@@ -84,7 +84,7 @@ export function proposals(r:Role,action?:string):Data[]{
     if(action==='accept'&&b!==r.id||action==='cancel'&&a!==r.id)return []
     const toMe=b===r.id,peer=toMe?a:b
     const who=list(r.look.here.people).find(o=>o.id===peer)?.name||directory(r).labels.get(peer)||(toMe?t.from_name:t.to_name)
-    return [{...t,id:t.id||t.trade_id,name:(who||'道友')+' · '+(t.heal?'渡气疗伤':t.inscribe?'落纹':toMe?'收到的提案':'发出的提案'),
+    return [{...t,id:t.id||t.trade_id,name:(who||'道友')+' · '+(t.soul?'接引入器':t.heal?'渡气疗伤':t.inscribe?'落纹':toMe?'收到的提案':'发出的提案'),
       detail:[t.a_stones!=null?'给出 '+fmt(t.a_stones)+' 石':'',t.b_stones!=null?'索取 '+fmt(t.b_stones)+' 石':'',t.at].filter(Boolean).join(' · ')}]
   })
 }

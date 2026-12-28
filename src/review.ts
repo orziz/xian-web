@@ -1,7 +1,7 @@
-import type {Game} from './store'
-import {directory} from './options'
-import {budget,estimateKey,survey} from './estate'
-import {type Role,type Data,type Command,list,maybeList,fmt,text,tr,getZone} from './model'
+import type { Game } from './store'
+import { directory } from './options'
+import { budget, estimateKey, survey } from './estate'
+import { type Role, type Data, type Command, list, maybeList, fmt, text, tr, getZone } from './model'
 
 // These checks use the public capability flags and a fresh view of the selected
 // proposal. Only the confirmation screen may submit an action.
@@ -12,6 +12,8 @@ function features({path,body:b}:Command){
      path==='contract'&&(b.fertile||b.min_condition))required.production_2701='进阶造物与品相要求'
   if(path==='make'&&b.shape)required.weapon_shape='兵器形制'
   if(path==='use'&&(['inscribe','erase'].includes(b.mode)||b.host_id)||path==='trade'&&b.inscribe)required.living_arrays='纹阵'
+  if(path==='build'&&(b.allow_add||b.allow_remove||b.allow_clear))required.place_allow='通行名单'
+  if(path==='trade'&&b.soul)required.trade_soul='接引入器'
   if(path==='trade'&&b.heal)required.trade_heal='渡气疗伤'
   if(path==='contract'&&b.witness)required.witness_vow='三方见证'
   if(path==='contract'&&b.fill_qty!=null)required.contract_lots='分手成交'
@@ -46,7 +48,17 @@ function tradeReview(r:Role,b:Data,t:Data):Data{
     throw new Error('面交提案已失效或收件人有变，请重新查看待办。')
   }
   if(!!t.heal!==!!b.heal||!!t.inscribe!==!!b.inscribe)throw new Error('疗伤或落纹约定与所选内容不符，请重新核对。')
+  if(!!t.soul!==!!b.soul)throw new Error('接引约定已变化，请重新核对。')
   const payment=items(r,t.b_items),incoming=items(r,t.a_items)
+  if(t.soul){
+    if(t.stale||t.carrier_id!==t.party_a||!t.manifest_hash?.startsWith('soul:')||!t.vessel_id||
+       t.heal||t.inscribe||t.a_qi||t.a_stones!==0||t.b_stones!==0||payment.length||
+       incoming.length!==1||t.a_items[0].qty!==1||t.vessel_id!==t.a_items[0].item_id||
+       number(t.free_slots,1)+number(t.residents)!==number(t.soul_capacity,1))
+      throw new Error('承魂器或魂位已变化，请持器者重新发起。')
+    return {持器者:party(r,t.party_a),承魂器:incoming[0]+' · '+t.vessel_id,
+      空余魂位:t.free_slots+'/'+t.soul_capacity,接引须知:t.infusion_note||'器物由原主持有，签收即寄入。'}
+  }
   const summary:Data={
     交易对象:party(r,t.party_a),
     我交出:payment.length>5?[stones(t.b_stones),...payment]:[stones(t.b_stones),...payment].join('、'),
@@ -150,6 +162,14 @@ export async function review(game:Game,r:Role,cmd:Command,signal:AbortSignal):Pr
     for(const [flag,name] of required){
       if(health[flag]!==true)throw new Error('当前服务器尚未确认支持「'+name+'」，未提交。')
     }
+  }
+  if(path==='build'&&(b.allow_add||b.allow_remove||b.allow_clear)){
+    const p=await game.read(r.key,'look',{target:b.name},signal)
+    if(p.id!==b.name||!Array.isArray(p.allow_list)||p.allow_limit!==3||p.allow_count!==p.allow_list.length)
+      throw new Error('未取得场主通行名单，请核对场所与产权。')
+    if(b.allow_add&&!p.allow_list.includes(b.allow_add)&&p.allow_count>=p.allow_limit)
+      throw new Error('本处已有三人通行，请先收回一个名额。')
+    return {本处名额:p.allow_count+'/'+p.allow_limit,当前通行:p.allow_list.join('、')||'无人'}
   }
   if(path==='trade'&&b.action==='accept'){
     if(!b.trade_id)throw new Error('请先选择待签收的面交提案。')

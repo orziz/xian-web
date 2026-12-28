@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {once} from 'node:events'
-import {chromium} from 'playwright-core'
+import {launchBrowser} from './browserSupport.mjs'
 import {createServer} from '../tools/server.mjs'
 
 // No real account or upstream connection. Only the real application and proxy
@@ -54,7 +54,7 @@ const server=await createServer({request:async(input,init)=>{
 server.listen(0,'127.0.0.1')
 await once(server,'listening')
 const origin='http://127.0.0.1:'+server.address().port
-const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_BIN||(process.platform==='win32'?'C:/Program Files/Google/Chrome/Application/chrome.exe':undefined)})
+const browser=await launchBrowser()
 const p=await browser.newPage({viewport:{width:1366,height:892},locale:'zh-CN',reducedMotion:'reduce',serviceWorkers:'block'})
 const d=p.getByRole('dialog'),main=p.locator('main')
 const button=(el,name)=>el.getByRole('button',{name,exact:true})

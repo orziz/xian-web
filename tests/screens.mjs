@@ -1,4 +1,4 @@
-import {chromium} from 'playwright-core'
+import {launchBrowser} from './browserSupport.mjs'
 import {mkdir} from 'node:fs/promises'
 import path from 'node:path'
 import {createServer} from '../tools/server.mjs'
@@ -7,8 +7,7 @@ const server=await createServer()
 server.listen(0,'127.0.0.1')
 await once(server,'listening')
 const url='http://127.0.0.1:'+server.address().port+'/'
-const exec=process.env.CHROME_BIN||(process.platform==='win32'?'C:/Program Files/Google/Chrome/Application/chrome.exe':undefined)
-const browser=await chromium.launch({executablePath:exec,headless:true})
+const browser=await launchBrowser()
 try{
   await mkdir('test-results',{recursive:true})
   for(const [name,width,height] of [['desktop',1440,940],['phone',390,844],['laptop',1280,800],['narrow',360,760],['tablet',920,950]]){

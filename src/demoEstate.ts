@@ -1,5 +1,5 @@
-import {type Role,type Data,baseZones,display,list,tr} from './model'
-import {extensionQuote,transferable} from './estate'
+import { type Role, type Data, baseZones, display, list, tr } from './model'
+import { extensionQuote, transferable } from './estate'
 
 // Example prices and inventories only. Each sample role has its own local world.
 const safeStock:Record<string,number>={central_plaza:6,lingxi_town:8,spirit_market:2,sunken_port:5,beiguan_post:3,west_courier_town:4}

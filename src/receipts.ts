@@ -1,4 +1,4 @@
-import {type Data,list,text} from './model'
+import { type Data, list, text } from './model'
 
 // The server sends a single lot for repairs, a list for breeding and snapshots.
 export function custody(value:unknown){

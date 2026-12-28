@@ -1,4 +1,4 @@
-import {chromium} from 'playwright-core'
+import {launchBrowser} from './browserSupport.mjs'
 import {once} from 'node:events'
 import {mkdir} from 'node:fs/promises'
 import assert from 'node:assert/strict'
@@ -7,7 +7,7 @@ const outgoing=[]
 const server=await createServer({request:async(...args)=>{outgoing.push(args[0]);throw new Error('禁止外发')}})
 server.listen(0,'127.0.0.1')
 await once(server,'listening')
-const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_BIN||(process.platform==='win32'?'C:/Program Files/Google/Chrome/Application/chrome.exe':undefined)})
+const browser=await launchBrowser()
 await mkdir('test-results',{recursive:true})
 const b=(p,name)=>p.getByRole('button',{name,exact:true})
 const hit=(p,name)=>b(p,name).click()

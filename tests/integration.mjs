@@ -6,15 +6,12 @@ import {mkdir,readFile,readdir} from 'node:fs/promises'
 import path from 'node:path'
 import {fileURLToPath,pathToFileURL} from 'node:url'
 import vm from 'node:vm'
-import {chromium} from 'playwright-core'
+import {launchBrowser} from './browserSupport.mjs'
 import {createServer} from '../tools/server.mjs'
 
 process.chdir(fileURLToPath(new URL('../',import.meta.url)))
 await mkdir('test-results',{recursive:true})
-const browser=await chromium.launch({
-  executablePath:process.env.CHROME_BIN||(process.platform==='win32'?'C:/Program Files/Google/Chrome/Application/chrome.exe':undefined),
-  headless:true,args:['--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1','--no-proxy-server']
-})
+const browser=await launchBrowser()
 const official='https://xian.orzi.me'
 const gameCSP="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'"
 const pretendKey='integration-only-fake-key'

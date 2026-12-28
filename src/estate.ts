@@ -1,4 +1,4 @@
-import {type Data,type Role,display,fmt,list,maybeList,text,tr} from './model'
+import { type Data, type Role, display, fmt, list, maybeList, text, tr } from './model'
 
 export const structures:Record<string,string>={
   cave:'独居修行，默认私密',room:'独立静室，可设门禁',garden:'种植灵药，培育根苗',

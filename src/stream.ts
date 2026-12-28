@@ -1,5 +1,5 @@
-import {apiBase} from './api'
-import type {Data} from './model'
+import type { Data } from './model'
+import { apiBase } from './api'
 
 type Frame=(name:string,data:Data,id?:string)=>void
 

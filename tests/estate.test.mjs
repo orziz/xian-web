@@ -1,8 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {build} from 'esbuild'
-const pack=await build({stdin:{contents:["estate","commands","demo","api"].map(name=>"export * from './src/"+name+".ts'").join('\n'),resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'node'})
-const {land,budget,examples,demoWrite,survey,command,mergeSnapshot,estimateKey,materials}=await import('data:text/javascript;base64,'+Buffer.from(pack.outputFiles[0].contents).toString('base64'))
+import {loadSource} from './load.mjs'
+const {land,budget,examples,demoWrite,survey,command,mergeSnapshot,estimateKey,materials}=await loadSource('estate','commands','demo','demoActions','api')
 const start=()=>examples()[0]
 
 test('普通地只返回一个可选编号，契价、动土费、日税及赠石分账',()=>{

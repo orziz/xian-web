@@ -81,15 +81,17 @@ const shared = [
 const extension = [...shared, 'open.js', 'manifest.json'].map(name => [name, 'release/云游录-浏览器扩展/' + name])
 const server = [
   ...[...shared, 'manifest.webmanifest', 'sw.js'].map(name => 'dist/' + name),
-  'tools/server.mjs', 'README.md'
+  'tools/server.mjs', 'LICENSE'
 ].map(samePath)
+server.push(['README.md', 'docs/自托管.md'])
+const sourceDirs = ['src', 'src/actions', 'src/pages', 'src/roles', 'src/shell', 'src/ui']
 const source = [
-  '.gitignore', 'README.md', 'index.html', 'package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', 'tsconfig.json',
-  ...sources('src', /^[a-z0-9_-]+\.(?:tsx?|css)$/i), 'src/zones.json',
+  '.gitignore', 'LICENSE', 'README.md', 'CONTRIBUTING.md', 'index.html', 'package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', 'tsconfig.json',
+  ...sourceDirs.flatMap(dir => sources(dir, /^[a-z0-9_-]+\.(?:tsx?|css)$/i)), 'src/zones.json',
   ...sources('tools', /^[a-z0-9_-]+\.(?:mjs|cs)$/i),
   ...sources('tests', /^[a-z0-9_-]+(?:\.test)?\.mjs$/i),
   ...[...assets, 'manifest.webmanifest'].map(name => 'public/' + name),
-  'docs/美术素材.md', 'docs/' + guide
+  'docs/美术素材.md', 'docs/维护导航.md', 'docs/自托管.md', 'docs/' + guide
 ].map(samePath)
 const packages = [
   ['Yunyou-Mobile.zip', mobile],

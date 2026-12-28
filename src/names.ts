@@ -1,6 +1,7 @@
-import {type Role,type Data,display,list,text,tr} from './model'
-import {directory,distinguish} from './options'
-import {suggestions,rights,translate} from './commands'
+import { type Role, type Data, display, list, text, tr } from './model'
+import { directory, distinguish } from './options'
+import { suggestions } from './actions/suggestions'
+import { rights, translate } from './actions/verbs'
 
 export function namesFor(r:Role,allies:Role[]=[]){
   const table=new Map<string,string>()

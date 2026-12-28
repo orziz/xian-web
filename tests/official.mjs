@@ -3,14 +3,14 @@ import {strict as assert} from 'node:assert'
 import {mkdir} from 'node:fs/promises'
 import {once} from 'node:events'
 import {setTimeout as pause} from 'node:timers/promises'
-import {chromium} from 'playwright-core'
+import {launchBrowser} from './browserSupport.mjs'
 import {createServer} from '../tools/server.mjs'
 
 await mkdir('test-results',{recursive:true})
 const failures=[],streams=[],calls=[],enc=new TextEncoder()
 const time='2026-12-27 21:42'
 const zone={id:'green_woods',name:'翠山林',safety:'wild',biome:'woods',x:2,y:3,ring:1}
-const snapshot={world_epoch:'epoch-1',version:'0.10.2612.2704',zones:{[zone.id]:zone},world_time:time,population:254,
+const snapshot={world_epoch:'epoch-1',version:'0.10.2612.2801',zones:{[zone.id]:zone},world_time:time,population:254,
   events:[{id:5,at:'21:40',summary:'松涛阵起，海上云生。'},{id:4,at:'21:31',summary:'山门开坛，邀四方同道赴会。'}]}
 const me={id:'p_test',name:'商羽',realm:'炼气六层',stamina:80,max_stamina:100,qi:1,stones:251}
 const forming=['parent','recast','repair'].map((role,i)=>({id:'batch'+i,role,item_key:['fox','blade','robe'][i],
@@ -46,8 +46,7 @@ const server=await createServer({publicPreview:true,request:async(input,init)=>{
 server.listen(0,'127.0.0.1')
 await once(server,'listening')
 const origin='http://127.0.0.1:'+server.address().port
-const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||(process.platform==='win32'?'C:/Program Files/Google/Chrome/Application/chrome.exe':undefined),
-  headless:true,args:['--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1','--no-proxy-server']})
+const browser=await launchBrowser()
 const p=await browser.newPage({viewport:{width:320,height:750}})
 p.setDefaultTimeout(5000)
 p.on('pageerror',e=>failures.push(e.message))
@@ -78,7 +77,7 @@ try{
   await p.goto(origin)
   await p.locator('.worldNews').getByText(/松涛阵起/).waitFor()
   const banner=await p.locator('.welcome').innerText()
-  for(const name of [time,'在世 254 人','v0.10.2612.2704','离线演练','示例角色'])assert.ok(banner.includes(name),name)
+  for(const name of [time,'在世 254 人','v0.10.2612.2801','离线演练','示例角色'])assert.ok(banner.includes(name),name)
   await p.evaluate(()=>document.fonts.ready)
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),320)
   await p.screenshot({path:'test-results/official-320.png'})

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {once} from 'node:events'
 import {mkdir} from 'node:fs/promises'
-import {chromium} from 'playwright-core'
+import {launchBrowser} from './browserSupport.mjs'
 import {createServer} from '../tools/server.mjs'
 
 // Entirely synthetic accounts. First observation, leaving the area, reconnecting,
@@ -27,7 +27,7 @@ const server=await createServer({request:async(url,init)=>{
 server.listen(0,'127.0.0.1')
 await once(server,'listening')
 const origin='http://127.0.0.1:'+server.address().port
-const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||(process.platform==='win32'?'C:/Program Files/Google/Chrome/Application/chrome.exe':undefined),headless:true})
+const browser=await launchBrowser()
 await mkdir('test-results',{recursive:true})
 const button=(p,name)=>p.getByRole('button',{name,exact:true})
 const tap=(p,name)=>button(p,name).click()

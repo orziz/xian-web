@@ -1,14 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {once} from 'node:events'
-import {build} from 'esbuild'
+import {loadSource} from './load.mjs'
 import {createServer} from '../tools/server.mjs'
 import {createHash} from 'node:crypto'
 import {readFile} from 'node:fs/promises'
 import {createRequire} from 'node:module'
 
-const pack=await build({stdin:{contents:"export * from './src/api';export * from './src/store';export * from './src/model';export * from './src/commands';export * from './src/demo';export * from './src/battleHistory'",resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'node'})
-const core=await import('data:text/javascript;base64,'+Buffer.from(pack.outputFiles[0].text).toString('base64'))
+const core=await loadSource('api','store','model','commands','actions/fields','actions/verbs','demo','battleHistory')
 const {Game,Api,ApiError,parseMats,command,fields,defaults,examples,mergeSnapshot,seal,unseal,withoutSecrets,verbs}=core
 const snap=(id='p_1')=>({revision:'old',snapshot:{zones:{zone:{id:'zone'}},world_epoch:'w1',events:[1]},look:{me:{id,name:'云川'},zone:{id:'zone'}},here:{people:[1],pools:[2]}})
 const fake=async(t)=>{

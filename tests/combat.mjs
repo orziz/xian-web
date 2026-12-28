@@ -1,4 +1,4 @@
-import {chromium} from 'playwright-core'
+import {launchBrowser} from './browserSupport.mjs'
 import {createServer} from '../tools/server.mjs'
 import {once} from 'node:events'
 import assert from 'node:assert/strict'
@@ -6,7 +6,7 @@ import fs from 'node:fs/promises'
 const server=await createServer({request:async()=>{throw new Error('demo must stay offline')}})
 server.listen(0,'127.0.0.1')
 await once(server,'listening')
-const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_BIN||(process.platform==='win32'?'C:/Program Files/Google/Chrome/Application/chrome.exe':undefined)})
+const browser=await launchBrowser()
 await fs.mkdir('test-results',{recursive:true})
 try{
  for(const w of [1366,390]){
@@ -20,6 +20,17 @@ try{
    await hit('演练一场')
    await p.getByText('守御蓄势').waitFor()
    await p.screenshot({path:'test-results/battle-'+w+'.png'})
+   // Default basic stance caps focus at 2 slots; selecting a 3-slot manual unlocks slot 3 and returning clamps back to 2.
+   assert.equal(await p.locator('.focusSlots button').nth(2).isDisabled(),false)
+   assert.equal(await p.locator('.focusSlots button').nth(3).isDisabled(),true)
+   await p.locator('.artChoices button').nth(1).click()
+   assert.equal(await p.locator('.focusSlots button').nth(3).isDisabled(),false)
+   assert.equal(await p.locator('.focusSlots button').nth(4).isDisabled(),true)
+   await p.locator('.focusSlots button').nth(3).click()
+   assert.equal(await p.locator('.focusSlots button').nth(3).getAttribute('aria-pressed'),'true')
+   await p.locator('.artChoices button').nth(0).click()
+   assert.equal(await p.locator('.focusSlots button').nth(3).isDisabled(),true)
+   assert.equal(await p.locator('.focusSlots button').nth(2).getAttribute('aria-pressed'),'true')
    await p.locator('.artChoices button').nth(1).click()
    await p.locator('.focusSlots button').nth(1).click()
    await hit('猎妖')

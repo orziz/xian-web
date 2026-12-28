@@ -1,4 +1,4 @@
-import {type Data,type Role,list,uniqueId,display} from './model'
+import { type Data, type Role, list, uniqueId } from './model'
 
 // Scripted UI exercise. No official action, combat engine or combat prediction.
 export function roundKey(b?:Data){

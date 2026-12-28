@@ -1,4 +1,5 @@
-import {type Data,type Role,type Look,list} from './model'
+import { type Data, type Role, type Look, list } from './model'
+
 const groups=['bag','people','places','ground','pools','arrays','orgs'] as const
 type Group=typeof groups[number]
 const rows=(look:Data,k:Group)=>k==='bag'?look.bag:k==='orgs'?look.me?.orgs:look.here?.[k]

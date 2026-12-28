@@ -1,9 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {build} from 'esbuild'
+import {loadSource} from './load.mjs'
 
-const pack=await build({entryPoints:['src/review.ts'],bundle:true,write:false,format:'esm',platform:'node'})
-const {review}=await import('data:text/javascript;base64,'+Buffer.from(pack.outputFiles[0].text).toString('base64'))
+const {review}=await loadSource('review')
 const trade={id:'tr_1',status:'open',party_a:'p_2',party_b:'p_1',a_stones:7,b_stones:4,
   a_items:[{item_id:'it_tea',qty:3,display_name:'灵茶叶'}],b_items:[{item_id:'it_cu',qty:1}]}
 const contract={id:'ct_1',status:'open',template:'sell',creator_id:'p_2',delivery_zone:'plaza',terms:{qty:4,price:40,item_key:'spirit_ore'}}
@@ -32,6 +31,55 @@ function fixture(target={},flags={},id='p_1'){
   const process=(action,opts={})=>run('contract',{action,contract_id:'ct_1',...opts})
   return {r,calls,run,accept,process}
 }
+
+test('接引双签只核实承魂器与空位，拒绝降级、换物和过期提案',async()=>{
+  const proposal={...trade,soul:true,manifest_hash:'soul:test',carrier_id:'p_2',vessel_id:'it_urn',
+    a_stones:0,b_stones:0,a_items:[{item_id:'it_urn',qty:1,display_name:'灵壶'}],b_items:[],
+    free_slots:1,residents:1,soul_capacity:2}
+  const flags={trade_soul:true}
+  const f=fixture(proposal,flags)
+  const summary=await f.accept({soul:true})
+  assert.equal(summary.持器者,'止水')
+  assert.equal(summary.空余魂位,'1/2')
+  assert.match(summary.承魂器,/灵壶.*it_urn/)
+  assert.ok(!('我收到' in summary))
+  assert.deepEqual(f.calls,['health','tr_1'])
+  await assert.rejects(f.accept(),/接引/)
+  await assert.rejects(fixture(proposal).accept({soul:true}),/服务器/)
+  for(const change of [{soul:false},{stale:true},{manifest_hash:'ordinary'},{vessel_id:'it_x'},{b_stones:1},{free_slots:0}]){
+    await assert.rejects(fixture({...proposal,...change},flags).accept({soul:true}))
+  }
+})
+
+test('留门核对本人场所与剩余名额，拒绝无权查看或已经满额的名单',async()=>{
+  const p={id:'pl_home',allow_list:['p_3'],allow_limit:3,allow_count:1}
+  const body={kind:'manage',name:p.id,allow_add:'p_2'}
+  const flags={place_allow:true}
+  const f=fixture(p,flags)
+  assert.deepEqual(await f.run('build',body),{本处名额:'1/3',当前通行:'p_3'})
+  assert.deepEqual(f.calls,['health',p.id])
+  await assert.rejects(fixture(p).run('build',body),/服务器/)
+  await assert.rejects(fixture({id:p.id,allow_granted:true},flags).run('build',body),/名单/)
+  const full={...p,allow_list:['p_1','p_3','p_4'],allow_count:3}
+  await assert.rejects(fixture(full,flags).run('build',body),/三人/)
+  assert.equal((await fixture(full,flags).run('build',{...body,allow_add:'p_3'})).本处名额,'3/3')
+})
+
+test('接引只带一件随身器，留门只提交一种操作',async()=>{
+  const {command}=await loadSource('commands')
+  const {r}=fixture()
+  r.look.bag=[{id:'it_urn',qty:1,eq:true}]
+  r.look.here.places=[{id:'pl_home',owner:'actor:p_1',kind:'room'}]
+  const offer={action:'offer',soul:true,item_id:'it_urn',partner_id:'p_2'}
+  assert.deepEqual(command('trade',offer,r).body,offer)
+  assert.throws(()=>command('trade',{...offer,want_stones:2},r))
+  r.look.bag[0].starter_bound=true
+  assert.throws(()=>command('trade',offer,r))
+  const add={kind:'manage',name:'pl_home',allow_add:'p_2'}
+  assert.deepEqual(command('build',add,r).body,add)
+  assert.throws(()=>command('build',{...add,allow_clear:true},r))
+  assert.throws(()=>command('build',{...add,allow_add:'p_1'},r))
+})
 
 test('演练、日常指令和商号报价不触发额外预检',async()=>{
   const f=fixture(trade)

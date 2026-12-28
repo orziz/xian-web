@@ -1,16 +1,13 @@
 // Only synthetic identities. The loopback server receives an in-memory API stub.
 import assert from 'node:assert/strict'
 import {once} from 'node:events'
-import {chromium} from 'playwright-core'
+import {launchBrowser} from './browserSupport.mjs'
 import {createServer} from '../tools/server.mjs'
 
 const errors=[]
 const button=(where,name)=>where.getByRole('button',{name,exact:true})
 const ok=data=>Response.json({ok:true,data})
-const browser=await chromium.launch({
-  executablePath:process.env.CHROME_BIN||(process.platform==='win32'?'C:/Program Files/Google/Chrome/Application/chrome.exe':undefined),
-  headless:true,args:['--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1','--no-proxy-server']
-})
+const browser=await launchBrowser()
 
 async function check(owner,width){
   const token=owner?'wards-owner-synthetic':'wards-player-synthetic'

@@ -1,4 +1,4 @@
-import {chromium} from 'playwright-core'
+import {launchBrowser} from './browserSupport.mjs'
 import {createServer} from '../tools/server.mjs'
 import {once} from 'node:events'
 import assert from 'node:assert/strict'
@@ -8,7 +8,7 @@ const external=[]
 const server=await createServer({request:async url=>{external.push(url);throw new Error('offline only')}})
 server.listen(0,'127.0.0.1')
 await once(server,'listening')
-const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_BIN||(process.platform==='win32'?'C:/Program Files/Google/Chrome/Application/chrome.exe':undefined)})
+const browser=await launchBrowser()
 await fs.mkdir('test-results',{recursive:true})
 try{
   for(const [width,height] of [[1366,900],[1041,768],[390,844],[320,640]]){

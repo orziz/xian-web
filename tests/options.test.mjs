@@ -1,8 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {build} from 'esbuild'
-const packed=await build({stdin:{contents:["options","commands","demo","names","catalog"].map(name=>"export * from './src/"+name+".ts'").join('\n'),resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'node'})
-const {energySources,expandVisible,namesFor,fieldText,command,fields,defaults,verbs,examples,distinguish,visibleTradeItems,archiveItems,rememberMessageSources,contacts,links,rememberPlaces,shopGoods,applications}=await import('data:text/javascript;base64,'+Buffer.from(packed.outputFiles[0].contents).toString('base64'))
+import {loadSource} from './load.mjs'
+const {energySources,expandVisible,namesFor,fieldText,command,fields,defaults,verbs,examples,distinguish,visibleTradeItems,archiveItems,rememberMessageSources,contacts,links,rememberPlaces,shopGoods,applications}=await loadSource('options','commands','actions/fields','actions/verbs','demo','names','catalog')
 test('所有动作中标识对象的字段都有选择器，文本框不收对象编号',()=>{
   const r=examples()[0]
   for(const [path,[,id,modes]] of Object.entries(verbs))for(const mode of modes.length?modes:['']){
