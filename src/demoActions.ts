@@ -165,6 +165,20 @@ export function demoWrite(r: Role, path: string, b: Data, allies: Role[] = []): 
     if (b.action === 'meditate') m.cult = true
     if (b.action === 'stop') m.cult = false
     if (b.action === 'equip') for (const a of list(l.manuals)) a.equipped = a.id === b.manual_id
+    if (b.action === 'forget') {
+      const idx = list(l.manuals).findIndex((a) => a.id === b.manual_id)
+      if (idx < 0) throw new Error('尚未掌握此功法。')
+      const [removed] = l.manuals.splice(idx, 1)
+      return {
+        action: 'forget',
+        manual_id: removed.id,
+        name: removed.name,
+        forgotten: true,
+        former_comprehension: removed.comprehension ?? 0,
+        was_equipped: !!removed.equipped,
+        note: '已演示散去《' + display(removed) + '》识海印记，释放识海负荷。',
+      }
+    }
     if (b.action === 'study')
       return {
         note: '观照天地，感知本地灵气。',
@@ -227,12 +241,15 @@ export function demoWrite(r: Role, path: string, b: Data, allies: Role[] = []): 
   if (path === 'say') {
     const anonymous = b.channel.startsWith('anonymous_'),
       channel = b.channel.replace(/^anonymous_/, '')
-    const recipient =
-      channel === 'dm' ? allies.find((a) => a.demo && a !== r && a.id === b.target_id) : undefined
-    const name = recipient ? person(recipient) : list(l.here.people).find((p) => p.id === b.target_id)?.name
+    const ids =
+      channel === 'dm'
+        ? String(b.target_id || '')
+            .split(/[,，]/)
+            .map((s) => s.trim())
+            .filter(Boolean)
+        : [b.target_id]
     // Keep the sample timeline independent of the device clock, including after switching roles.
-    const id =
-      1 +
+    let id =
       Math.max(
         3,
         ...[r, ...allies]
@@ -243,31 +260,43 @@ export function demoWrite(r: Role, path: string, b: Data, allies: Role[] = []): 
             a.look.demoLetters?.at(-1)?.id || 0,
           ])
       )
-    const minutes = 9 * 60 + 36 + id - 3
-    const at = [Math.floor(minutes / 60) % 24, minutes % 60].map((k) => String(k).padStart(2, '0')).join(':')
-    const content = {
-      id,
-      at,
-      channel,
-      anonymous,
-      ugc: { text: b.text },
-      cited_evidence: b.evidence_id ? { id: b.evidence_id } : undefined,
-    }
     const author = { from_name: person(r), from_id: r.id, face: r.face }
-    const entry = { ...content, ...author, outgoing: true, to_id: b.target_id, to_name: name }
-    if (channel === 'room') l.messages.push(entry)
-    else if (channel === 'board') r.snap.board.unshift({ ...entry, sender_name: person(r), sender_id: r.id })
-    else l.demoLetters = [...list(l.demoLetters), entry]
-    if (recipient) {
-      const inbox = recipient.look
-      inbox.demoLetters = [
-        ...list(inbox.demoLetters),
-        { ...content, ...(anonymous ? {} : author), outgoing: false, unread: true },
-      ]
-      inbox.unread_dms = (inbox.unread_dms || 0) + 1
+    for (const targetId of ids) {
+      id += 1
+      const recipient =
+        channel === 'dm' ? allies.find((a) => a.demo && a !== r && a.id === targetId) : undefined
+      const name = recipient ? person(recipient) : list(l.here.people).find((p) => p.id === targetId)?.name
+      const minutes = 9 * 60 + 36 + id - 3
+      const at = [Math.floor(minutes / 60) % 24, minutes % 60].map((k) => String(k).padStart(2, '0')).join(':')
+      const content = {
+        id,
+        at,
+        channel,
+        anonymous,
+        ugc: { text: b.text },
+        cited_evidence: b.evidence_id ? { id: b.evidence_id } : undefined,
+      }
+      const entry = { ...content, ...author, outgoing: true, to_id: targetId, to_name: name }
+      if (channel === 'room') l.messages.push(entry)
+      else if (channel === 'board') r.snap.board.unshift({ ...entry, sender_name: person(r), sender_id: r.id })
+      else l.demoLetters = [...list(l.demoLetters), entry]
+      if (recipient) {
+        const inbox = recipient.look
+        inbox.demoLetters = [
+          ...list(inbox.demoLetters),
+          { ...content, ...(anonymous ? {} : author), outgoing: false, unread: true },
+        ]
+        inbox.unread_dms = (inbox.unread_dms || 0) + 1
+      }
     }
     r.updated = Date.now()
-    return { note: '已放入本页演练记录，未发送到外部。' }
+    return {
+      recipients: channel === 'dm' ? ids : undefined,
+      note:
+        channel === 'dm' && ids.length > 1
+          ? '已放入本页演练记录（群发 ' + ids.length + ' 人），未发送到外部。'
+          : '已放入本页演练记录，未发送到外部。',
+    }
   }
   if (path === 'account/rename') m.name = b.new_name
   if (path === 'account/profile') Object.assign(m, b)

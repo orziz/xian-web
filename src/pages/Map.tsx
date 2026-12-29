@@ -70,6 +70,7 @@ export function Atlas({ publicSnap }: { publicSnap?: Snapshot }) {
   )
   const focus = s.zones[selected] || zones[0]
   const realm = s.active_secret_realm
+  const ancient = (!publicSnap && r.look.zone?.ancient_realm) || s.ancient_realm
   function matches(z: Zone) {
     return (
       (z.name + z.id + (biome[z.biome] || '')).toLowerCase().includes(query.toLowerCase().trim()) &&
@@ -228,6 +229,16 @@ export function Atlas({ publicSnap }: { publicSnap?: Snapshot }) {
           small
         />
       </div>
+      {ancient?.note && (
+        <Hint>
+          {text(ancient.note)}
+          {ancient.entry_zone && s.zones[ancient.entry_zone] && (
+            <button className="textBtn" onClick={() => pick(ancient.entry_zone, true)}>
+              定位入口
+            </button>
+          )}
+        </Hint>
+      )}
       {view === 'map' ? (
         <div className="mapStage">
           <div
@@ -289,7 +300,8 @@ export function Atlas({ publicSnap }: { publicSnap?: Snapshot }) {
                   current ||
                   starred.includes(z.id) ||
                   ((query || tab !== 'all') && on) ||
-                  z.id === realm?.zone_id
+                  z.id === realm?.zone_id ||
+                  z.id === ancient?.entry_zone
                 return (
                   <button
                     key={z.id}
@@ -473,19 +485,31 @@ function Journey({ data }: { data: Data }) {
 export function Travel({ id }: { id: string }) {
   const { r, game, open, confirm } = useUI()
   const from = r.look.zone.id
+  const ancient = r.look.zone?.ancient_realm || r.snap.ancient_realm
+  const riftLabel =
+    ancient?.paths && typeof ancient.paths === 'object' ? ancient.paths[id] : undefined
+  const isRift = id === 'rift' || !!riftLabel
   const { busy, error, value, reload } = useRequest(
     () => game.preview(r.key, 'move', { dest: id }),
     [r.key, from, id]
   )
-  const name = getZone(r, id),
-    risk = !isSafe(r.snap.zones[id]) || list(value?.route).some((o) => o.safety === 'wild')
+  const name = riftLabel
+      ? text(riftLabel)
+      : id === 'rift'
+        ? text(ancient?.title, '碎星古境')
+        : getZone(r, id),
+    risk = isRift || !isSafe(r.snap.zones[id]) || list(value?.route).some((o) => o.safety === 'wild')
   const travel = (dest: string) => {
     confirm({
       path: 'move',
-      title: '前往' + getZone(r, dest),
+      title: '前往' + name,
       body: { dest },
       successPage: 'home',
-      risk: risk ? '行程可能经过荒野，途中存在遇袭或死亡风险。' : undefined,
+      risk: isRift
+        ? '古秘境全境荒野，落点随机、可劫杀，境内冲关极险。'
+        : risk
+          ? '行程可能经过荒野，途中存在遇袭或死亡风险。'
+          : undefined,
     })
   }
   return (
@@ -497,7 +521,7 @@ export function Travel({ id }: { id: string }) {
           <Button
             kind="primary"
             icon={Footprints}
-            disabled={!value?.ready || !list(value?.route).length}
+            disabled={!value?.ready || (!list(value?.route).length && !isRift)}
             onClick={() => travel(id)}
           >
             准备出发

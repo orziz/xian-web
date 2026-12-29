@@ -77,8 +77,10 @@ export function Feed({ full = false }: { full?: boolean }) {
           const [tone, Icon] = (
             /fight|hunt|kill|beast|combat/.test(k) || o.ok === false
               ? ['red', Swords]
-              : /trade|market|auction|contract/.test(k)
-                ? ['ochre', Landmark]
+              : /ancient_realm|secret_realm/.test(k)
+                ? ['ochre', Sparkles]
+                : /trade|market|auction|contract/.test(k)
+                  ? ['ochre', Landmark]
                 : /make|forge|craft/.test(k)
                   ? ['blue', FlaskConical]
                   : tab === 'board'

@@ -2,7 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {loadSource} from './load.mjs'
 
-const {readStream,retryDelay,fieldLines,custody,beginBattle,recordBattle,mergeSnapshot}=await loadSource('stream','receipts','battleHistory','api')
+const {readStream,retryDelay,fieldLines,custody,beginBattle,recordBattle,mergeSnapshot,command,suggestions}=await loadSource('stream','receipts','battleHistory','api','commands','actions/suggestions')
 
 test('流式 UTF-8、分段 CRLF、多行、心跳、残帧与重连上限',async()=>{
   const input=': ping\r\nevent: hello\r\ndata: {"version":"测试"}\r\n\r\n'+
@@ -64,4 +64,33 @@ test('迎敌负载只随同一场交锋保留，地面灵石不计入胜利所�
   r.look.combat={id:'f2'}
   beginBattle(r)
   assert.deepEqual(recordBattle(r,{won:false},{path:'fight',body:{}}).strikes,[])
+})
+
+test('2903/2904 协议：功法忘却风险校验、多目标私信上下限、碎星古境入口与路径候选',()=>{
+  const r={
+    id:'p_1',
+    snap:{zones:{starfall_gorge:{id:'starfall_gorge',name:'落星剑峡',safety:'wild'}}},
+    look:{
+      me:{id:'p_1',name:'清辞',orgs:[]},
+      zone:{
+        id:'starfall_gorge',
+        name:'落星剑峡',
+        safety:'wild',
+        ancient_realm:{title:'碎星古境',entry:'rift',entry_zone:'starfall_gorge'},
+      },
+      here:{places:[],people:[],pools:[],arrays:[],ground:[]},
+      bag:[],
+      manuals:[{id:'man_1',name:'引气诀',comprehension:50}],
+    },
+  }
+  const f=command('train',{action:'forget',manual_id:'man_1'},r)
+  assert.deepEqual(f.body,{action:'forget',manual_id:'man_1'})
+  assert.match(f.risk||'',/彻底清零/)
+  const dm=command('say',{channel:'dm',target_id:'p_a, p_b，p_a ,p_c',text:'集合'},r)
+  assert.equal(dm.body.target_id,'p_a,p_b,p_c')
+  assert.throws(()=>command('say',{channel:'dm',target_id:'a,b,c,d,e,f,g',text:'多'},r),/最多.*6/)
+  assert.throws(()=>command('say',{channel:'anonymous_dm',target_id:'p_a,p_b',text:'匿'},r),/单人/)
+  assert.equal(suggestions(r,'dest')[0].id,'rift')
+  r.look.zone={id:'rift_forest',name:'青瘴古林',safety:'wild',ancient_realm:{title:'碎星古境',paths:{starfall_gorge:'落星剑峡',rift_garden:'古宗灵圃'}}}
+  assert.deepEqual(suggestions(r,'dest').slice(0,2).map(x=>x.id),['starfall_gorge','rift_garden'])
 })

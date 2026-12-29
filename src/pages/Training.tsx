@@ -73,6 +73,7 @@ export function Training() {
         <div className="buttonRow">
           <Button onClick={() => form('train', { action: 'impart' })}>传法</Button>
           <Button onClick={() => form('train', { action: 'equip' })}>装配功法</Button>
+          <Button onClick={() => form('train', { action: 'forget' })}>忘却功法</Button>
           {r.look.me.body_dead && (
             <Button onClick={() => form('train', { action: 'reincarnate' })}>转世</Button>
           )}
@@ -101,11 +102,26 @@ export function Training() {
                 onClick={() => open('details', { data: m, title: display(m) })}
                 right={
                   <>
-                    <Button kind="tiny" onClick={() => form('train', { action: 'study', manual_id: m.id })}>
+                    <Button
+                      kind="tiny"
+                      aria-label={'研习' + display(m)}
+                      onClick={() => form('train', { action: 'study', manual_id: m.id })}
+                    >
                       研习
                     </Button>
-                    <Button kind="tiny" onClick={() => form('train', { action: 'equip', manual_id: m.id })}>
+                    <Button
+                      kind="tiny"
+                      aria-label={'装备' + display(m)}
+                      onClick={() => form('train', { action: 'equip', manual_id: m.id })}
+                    >
                       装备
+                    </Button>
+                    <Button
+                      kind="tiny"
+                      aria-label={'忘却' + display(m)}
+                      onClick={() => form('train', { action: 'forget', manual_id: m.id })}
+                    >
+                      忘却
                     </Button>
                   </>
                 }

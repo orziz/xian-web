@@ -61,7 +61,11 @@ function PickerBody({ f, value, set, org, context: v = {}, source }: PickerProps
   const { r, game } = useUI()
   const kind = f.kind,
     joinRoster = kind === 'member' || kind === 'application' || kind === 'successor'
-  const multiple = (kind === 'guard' && !r.look.combat) || kind === 'training' || kind === 'market'
+  const multiple =
+    (kind === 'guard' && !r.look.combat) ||
+    (kind === 'contact' && v.channel === 'dm') ||
+    kind === 'training' ||
+    kind === 'market'
   const [q, filter] = useState(''),
     [manual, show] = useState(false),
     [typed, input] = useState('')
@@ -285,12 +289,16 @@ function PickerBody({ f, value, set, org, context: v = {}, source }: PickerProps
       set(id, o)
       return
     }
-    set(
-      (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id].slice(kind === 'market' ? -2 : 0)).join(
-        ','
-      ),
-      o
-    )
+    const nextIds = ids.includes(id)
+      ? ids.filter((x) => x !== id)
+      : kind === 'market'
+        ? [...ids, id].slice(-2)
+        : kind === 'contact' && v.channel === 'dm'
+          ? ids.length >= 6
+            ? ids
+            : [...ids, id]
+          : [...ids, id]
+    set(nextIds.join(','), o)
   }
   const allowManual =
     (game.technical || ['allow_add', 'allow_remove'].includes(f.key)) &&

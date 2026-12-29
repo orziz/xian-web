@@ -1,6 +1,6 @@
 # 星枢仙界 · 云游录（xian-web）
 
-[《星枢仙界》](https://xian.orzi.me/) 官方开源网页客户端（MIT License），对接 v0.10.2612.2801，支持正式服直连、移动端自适应、多角色管理与离线演练，并严格遵守官网零 `innerHTML` / 零内联 `style=` 的 CSP 安全红线。
+[《星枢仙界》](https://xian.orzi.me/) 官方开源网页客户端（MIT License），对接 v0.10.2612.2904，支持正式服直连、移动端自适应、多角色管理与离线演练，并严格遵守官网零 `innerHTML` / 零内联 `style=` 的 CSP 安全红线。
 
 > 欢迎提交 PR 参与共建！详见 [CONTRIBUTING.md](./CONTRIBUTING.md)。
 
@@ -114,4 +114,4 @@ location / {
 
 ## 参考与许可
 
-感谢原版云游录和星枢观景台的创作者。对接参考 [星枢仙界官网](https://xian.orzi.me/) 和 [官方玩法说明](https://xian.orzi.me/skill.md)，交互参考 [星枢观景台 v1.8.0](https://github.com/drkang7/xingshu-viewer/releases/tag/v1.8.0)。当前协议参考版本为 v0.10.2612.2801。官网会更新，显示内容取决于当前角色权限和服务端实际返回。依赖与字体许可见构建生成的 `dist/THIRD-PARTY.txt` 和 [public/OFL.txt](public/OFL.txt)。本项目代码以 [MIT License](LICENSE) 开源。
+感谢原版云游录和星枢观景台的创作者。对接参考 [星枢仙界官网](https://xian.orzi.me/) 和 [官方玩法说明](https://xian.orzi.me/skill.md)，交互参考 [星枢观景台 v1.8.0](https://github.com/drkang7/xingshu-viewer/releases/tag/v1.8.0)。当前协议参考版本为 v0.10.2612.2904。官网会更新，显示内容取决于当前角色权限和服务端实际返回。依赖与字体许可见构建生成的 `dist/THIRD-PARTY.txt` 和 [public/OFL.txt](public/OFL.txt)。本项目代码以 [MIT License](LICENSE) 开源。

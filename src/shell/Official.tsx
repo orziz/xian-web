@@ -4,7 +4,7 @@ import { fmt, list, person, text } from '../model'
 import { Button, IconBtn, useUI } from '../ui/controls'
 
 const site = 'https://xian.orzi.me'
-export const protocol = '0.10.2612.2801'
+export const protocol = '0.10.2612.2904'
 function hasPublicPreview() {
   if (!['https:', 'http:'].includes(location.protocol)) return false
   // An injected overlay, the offline file and extensions keep their explicit opt-in.
@@ -72,6 +72,14 @@ export function Welcome() {
               onClick={() => void game.publicSnapshot(true)}
             />
           </div>
+          {snap?.ancient_realm?.note && (
+            <div className="worldNews" role="status">
+              <b>{text(snap.ancient_realm.title, '古秘境')}</b>
+              <div>
+                <p>{text(snap.ancient_realm.note)}</p>
+              </div>
+            </div>
+          )}
           {snap && (
             <div className="worldNews">
               <b>天下动态</b>

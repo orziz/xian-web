@@ -278,10 +278,16 @@ export function Letters() {
             {adding ? (
               <IconBtn icon={X} label="取消选择" onClick={() => create(false)} />
             ) : (
-              <button className="textBtn" aria-label="新建私信" onClick={() => create(true)}>
-                <UserPlus size={16} />
-                写信
-              </button>
+              <>
+                <button className="textBtn" aria-label="群发私信" onClick={() => form('say', { channel: 'dm' })}>
+                  <Feather size={15} />
+                  群发
+                </button>
+                <button className="textBtn" aria-label="新建私信" onClick={() => create(true)}>
+                  <UserPlus size={16} />
+                  写信
+                </button>
+              </>
             )}
           </div>
         </div>

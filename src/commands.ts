@@ -179,6 +179,20 @@ export function command(path: string, v: Data, r: Role): Command {
     throw new Error('请选择一部功法或一份手记。')
   if (path === 'make' && b.mode !== 'copy' && !Object.keys(b.mats || {}).length && !b.base)
     throw new Error('请先选择投料。')
+  if (path === 'say' && ['dm', 'anonymous_dm'].includes(b.channel)) {
+    const targets = Array.from(
+      new Set(
+        String(b.target_id || '')
+          .split(/[,，]/)
+          .map((s) => s.trim())
+          .filter(Boolean)
+      )
+    )
+    if (!targets.length) throw new Error('请填写「收信人」。')
+    if (b.channel === 'anonymous_dm' && targets.length > 1) throw new Error('匿名私信仅支持单人收信。')
+    if (targets.length > 6) throw new Error('署名私信单次最多同时发给 6 位修士。')
+    b.target_id = targets.join(',')
+  }
   if (b.mode === 'guard' && b.target_id.split(',').includes(r.id)) throw new Error('护卫对象不能是自己。')
   if (b.mode === 'guard' && r.look.combat && b.target_id.includes(','))
     throw new Error('战时请只选一位援护对象。')
@@ -227,6 +241,8 @@ function actionWarning(path: string, b: Data): string | undefined {
   if (path === 'account/profile' && b.memo === '') return '将清空服务端玉简。'
   if (b.demolish) return '建筑拆尽后无法恢复。'
   if (b.action === 'reincarnate' || b.mode === 'soul') return '原有肉身、修为或未交接私产可能永久失去。'
+  if (path === 'train' && b.action === 'forget')
+    return '将彻底清零所选功法的领悟与藏页，并释放识海占用。日后重修须重新凭原本参悟。'
   if (['rob', 'kill', 'siphon', 'seize', 'sacrifice'].includes(b.mode))
     return '危险交锋可能导致死亡、损失财物或永久失去角色。'
   if (b.heal) return '渡气会消耗修为，可能折寿并受伤。'

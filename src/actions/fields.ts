@@ -98,6 +98,14 @@ export function fields(path: string, v: Data): FieldSpec[] {
           ]
         case 'equip':
           return [{ ...manual, required: true }]
+        case 'forget':
+          return [
+            {
+              ...manual,
+              required: true,
+              hint: '散去旧功法印记，领悟与藏页将彻底清零并释放识海负荷；冲关或交锋中不可用。',
+            },
+          ]
         case 'impart':
           return [{ ...manual, required: true }, pages, mats]
         case 'study':
@@ -307,7 +315,12 @@ export function fields(path: string, v: Data): FieldSpec[] {
                 'target_id',
                 v.channel === 'org' ? '组织' : '收信人',
                 v.channel === 'org' ? 'myOrg' : 'contact',
-                true
+                true,
+                v.channel === 'dm'
+                  ? '署名私信可点选至多 6 位修士群发（每人耗 1 精）；匿名私信限单人。'
+                  : v.channel === 'anonymous_dm'
+                    ? '匿名私信仅限单人收信。'
+                    : ''
               ),
             ]
           : []),

@@ -254,8 +254,14 @@ function Nearby() {
                     ]
                   : [
                       '余 ' + fmt(o.stock) + (o.max != null ? '/' + o.max : ''),
+                      tab === 'pool' && o.stone_yield != null
+                        ? o.expected_stone_yield != null
+                          ? '预计 ' + fmt(o.expected_stone_yield) + ' 石（成色 ' + fmt(o.readiness_pct) + '%）'
+                          : '下份约 ' + fmt(o.stone_yield) + ' 石'
+                        : '',
                       o.work_sec && o.work_sec + ' 秒/份',
                       o.stamina_cost != null ? o.stamina_cost + ' 精/份' : '',
+                      o.scattered ? '受惊暂匿' : '',
                       o.threat,
                       o.disturbs ? '可能遇袭' : '',
                       o.qi_sign ? '灵光隐现' : '',
@@ -278,7 +284,8 @@ function Nearby() {
                 ? ['交易', () => open('shop', { o })]
                 : ['私信', () => go('chat', { channel: 'dm', to: o.id, toName: o.name })]
           else if (o.objectType === '地块') btn = ['看地', inspect]
-          else if (tab === 'pool') btn = ['采集', () => form('take', { target_id: o.id })]
+          else if (tab === 'pool')
+            btn = [!o.place_id && o.stock === 0 ? '搜寻' : '采集', () => form('take', { target_id: o.id })]
           else if (tab === 'beast') btn = ['猎妖', () => form('fight', { mode: 'hunt', target_id: o.id })]
           return (
             <Row
@@ -292,7 +299,7 @@ function Nearby() {
                   <Button
                     kind="tiny"
                     onClick={btn[1]}
-                    disabled={['pool', 'beast'].includes(tab) && o.stock === 0}
+                    disabled={(tab === 'beast' || (tab === 'pool' && !!o.place_id)) && o.stock === 0}
                   >
                     {btn[0]}
                   </Button>
@@ -318,13 +325,43 @@ function Nearby() {
   )
 }
 export function Home() {
-  const { r, go } = useUI()
+  const { r, go, open } = useUI()
   const realm = r.snap.active_secret_realm
+  const ancient = r.look.zone?.ancient_realm || r.snap.ancient_realm
+  const riftPaths =
+    ancient?.paths && typeof ancient.paths === 'object'
+      ? (Object.entries(ancient.paths) as [string, string][])
+      : []
+  const atGate = !riftPaths.length && !!ancient?.entry && r.look.zone.id === ancient.entry_zone
   return (
     <div className="sectionStack">
       <Scene />
       <Tasks />
       <HarvestResult />
+      {ancient?.note && (
+        <Hint>
+          <div>{text(ancient.note)}</div>
+          {riftPaths.length > 0 ? (
+            <div className="buttonRow">
+              {riftPaths.map(([dest, label]) => (
+                <Button key={dest} kind="tiny" onClick={() => open('travel', { id: dest })}>
+                  前往{text(label)}
+                </Button>
+              ))}
+            </div>
+          ) : atGate ? (
+            <div className="buttonRow">
+              <Button kind="tiny" onClick={() => open('travel', { id: String(ancient.entry) })}>
+                预估进入{text(ancient.title, '碎星古境')}
+              </Button>
+            </div>
+          ) : ancient.entry_zone ? (
+            <button className="textBtn" onClick={() => go('map', { id: ancient.entry_zone })}>
+              在山河图查看入口
+            </button>
+          ) : null}
+        </Hint>
+      )}
       {realm && (
         <Hint>
           秘境「{text(realm.title)}」现于{text(realm.zone_name)}，余约 {fmt(realm.remaining_min)} 分钟。

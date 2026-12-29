@@ -56,7 +56,7 @@ await fs.cp('dist',extension,{recursive:true,filter:p=>!['manifest.webmanifest',
 await write(extension+'index.html',html.replace(/<link rel="manifest"[^\n]+/g,''))
 await write(extension+'app.js',js)
 await write(extension+'manifest.json',JSON.stringify({
-  manifest_version:3,name:'云游录 · 星枢仙界',version:'1.2.0',description:'独立窗口游玩星枢仙界。只连接 xian.orzi.me。',host_permissions:['https://xian.orzi.me/*'],
+  manifest_version:3,name:'云游录 · 星枢仙界',version:'1.2.1',description:'独立窗口游玩星枢仙界。只连接 xian.orzi.me。',host_permissions:['https://xian.orzi.me/*'],
   icons:{48:'icon48.png',128:'icon128.png'},action:{default_title:'打开云游录'},background:{service_worker:'open.js'},content_security_policy:{extension_pages:"script-src 'self'; object-src 'none'; connect-src https://xian.orzi.me; base-uri 'none'"}
 },null,2))
 await write(extension+'open.js',"chrome.action.onClicked.addListener(()=>chrome.tabs.create({url:chrome.runtime.getURL('index.html')}));\n")
@@ -66,7 +66,7 @@ const entryStyle=':host{all:initial;position:fixed;z-index:2147483500;bottom:16p
 const user=`// ==UserScript==
 // @name         云游录 · 星枢仙界
 // @namespace    yunyou.xingshu.local
-// @version      1.2.0
+// @version      1.2.1
 // @description  在星枢首页使用云游录界面。仅访问游戏同源接口。
 // @match        https://xian.orzi.me/*
 // @run-at       document-end

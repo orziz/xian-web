@@ -601,7 +601,7 @@ export function Combat() {
           </div>
           <p className="note">
             {r.demo
-              ? '点击「演练一场」进入三轮示例交锋，体验出招、守御、援护、用物和突围。'
+              ? '点击「演练一场」进入三轮教学示例（正式服交锋不限轮数，直至破防或脱身），体验出招、守御、援护、用物和突围。'
               : '遭遇交锋时这里将显示参战者、倒计时和本轮招式。可提前登记随行护卫。'}
           </p>
         </div>
@@ -620,7 +620,13 @@ export function Combat() {
           <Row
             key={o.id}
             name={display(o)}
-            meta={tab === 'beast' ? '余 ' + o.stock + ' · ' + text(o.threat, '威胁未知') : text(o.realm)}
+            meta={
+              tab === 'beast'
+                ? ['余 ' + o.stock, o.scattered ? '受惊暂匿' : '', text(o.threat, '威胁未知')]
+                    .filter(Boolean)
+                    .join(' · ')
+                : text(o.realm)
+            }
             left={tab === 'beast' ? <Art n={12} /> : <Portrait n={o.face ?? seedFace(o.id)} />}
             onClick={() => target(o, tab)}
           />

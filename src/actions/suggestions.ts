@@ -96,13 +96,28 @@ export function suggestions(r: Role, kind: string): Data[] {
       return goodsKeys(r)
     case 'zone':
       return [...list(l.zone.neighbors), ...Object.values(r.snap.zones)]
-    case 'dest':
+    case 'dest': {
+      const ancient = l.zone?.ancient_realm
+      const riftLinks: Data[] = []
+      if (ancient?.paths && typeof ancient.paths === 'object') {
+        for (const [id, label] of Object.entries(ancient.paths)) {
+          riftLinks.push({ id, name: String(label), detail: '古秘境通路' })
+        }
+      } else if (ancient?.entry && l.zone?.id === ancient.entry_zone) {
+        riftLinks.push({
+          id: String(ancient.entry),
+          name: (ancient.title || '碎星古境') + '（随机落点）',
+          detail: '古秘境入口',
+        })
+      }
       return [
+        ...riftLinks,
         ...Object.values(r.snap.zones),
         ...places,
         { id: 'out', name: '回到上层或离器' },
         { id: 'outside', name: '离开楼宇' },
       ]
+    }
     case 'manual':
       return [...maybeList(l.manuals), ...list(l.combat?.manuals)]
     case 'org':

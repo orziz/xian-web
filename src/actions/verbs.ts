@@ -10,6 +10,7 @@ export const verbs: Record<string, [string, string, string[]]> = {
       'temper',
       'study',
       'equip',
+      'forget',
       'impart',
       'test_root',
       'breakthrough',

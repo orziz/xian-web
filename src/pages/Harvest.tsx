@@ -45,11 +45,11 @@ export function HarvestResult() {
   const main = itemText(last.item, qty)
   const plain = itemText(last.plain_item, amount(last.plain_item?.gained_qty))
   const note = harvestText(r, last.note)
-  const status = last.interrupted ? '中断' : last.busted ? '失手' : last.failed ? '受阻' : ''
+  const status = last.interrupted ? '中断' : last.empty ? '扑空' : last.busted ? '失手' : last.failed ? '受阻' : ''
   if (status) data.结果 = status
   if (main) data.采得 = main
   if (plain) data.另得 = plain
-  if (!stopped && amount(last.qty) != null && (!main || plain)) data.采集总量 = fmt(last.qty) + ' 份'
+  if (!stopped && !last.empty && amount(last.qty) != null && (!main || plain)) data.采集总量 = fmt(last.qty) + ' 份'
   if (amount(last.stones_minted) != null) data.所得灵石 = fmt(last.stones_minted) + ' 石'
   if (amount(last.leyline_tithe))
     data.控脉税 = join([fmt(last.leyline_tithe) + ' 石', harvestText(r, last.leyline_org_name)])
@@ -57,6 +57,7 @@ export function HarvestResult() {
   if (amount(last.lost)) data.损伤 = fmt(last.lost) + ' 株'
   if (amount(last.body_gained)) data.炼体积累 = '+' + fmt(last.body_gained)
   if (amount(last.stamina_cost) != null) data.耗费精力 = fmt(last.stamina_cost)
+  if (amount(last.fatigue_pct)) data.劳乏加耗 = '+' + fmt(last.fatigue_pct) + '%'
   if (amount(last.stamina_returned)) data.退还精力 = fmt(last.stamina_returned)
   if (amount(last.stock_left) != null) data.采后余量 = fmt(last.stock_left) + ' 份'
   if (note) data.说明 = note
@@ -104,7 +105,16 @@ export function HarvestPreview({ body }: { body: Data }) {
     deadline != null && '约 ' + fmt(deadline) + ' 分钟后消散',
   ])
   const yieldInfo = join([
-    amount(p.stone_yield) != null && '下份约 ' + fmt(p.stone_yield) + ' 灵石（税前）',
+    amount(p.stone_yield) != null &&
+      (amount(p.expected_stone_yield) != null
+        ? '满成色约 ' +
+          fmt(p.stone_yield) +
+          ' 石 / 单次预计 ' +
+          fmt(p.expected_stone_yield) +
+          ' 石（成色 ' +
+          fmt(p.readiness_pct) +
+          '%，税前）'
+        : '下份约 ' + fmt(p.stone_yield) + ' 灵石（税前）'),
     !!p.qi_sign && '可能采得蕴有真元的物品',
   ])
   const time = join([

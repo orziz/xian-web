@@ -65,7 +65,7 @@ export function Settings() {
     <Dialog title="设置与帮助">
       <div className="rowBetween">
         <h3>《星枢仙界》官方开源网页客户端 · 云游录</h3>
-        <Tag>1.2.0</Tag>
+        <Tag>1.2.1</Tag>
       </div>
       <p className="note">
         协议 v{protocol} · {direct ? '官网直连' : location.protocol === 'file:' ? '单文件演练' : '同源接入'} ·{' '}
@@ -184,6 +184,7 @@ export function World() {
           <Hint>
             已连接 · v{value?.version} · {value?.world_time} · 在世 {value?.population} 人
           </Hint>
+          {value?.ancient_realm?.note && <Hint>{text(value.ancient_realm.note)}</Hint>}
           <Atlas publicSnap={value} />
           <Raw data={value?.conservation} label="世界账本" />
           <Title>天下动态</Title>
@@ -208,7 +209,16 @@ export function Chronicle() {
   return (
     <Dialog title="星枢日报" wide>
       <Hours value={hours} set={set} />
-      {busy ? <Busy /> : error ? <Hint bad>{error}</Hint> : <Details data={value} />}
+      {busy ? (
+        <Busy />
+      ) : error ? (
+        <Hint bad>{error}</Hint>
+      ) : (
+        <>
+          {value?.ancient_realm?.note && <Hint>{text(value.ancient_realm.note)}</Hint>}
+          <Details data={value} />
+        </>
+      )}
     </Dialog>
   )
 }
