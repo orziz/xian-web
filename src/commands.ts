@@ -249,6 +249,7 @@ function actionWarning(path: string, b: Data): string | undefined {
   if (path === 'trade' || path === 'give' || path === 'contract')
     return '请核对双方、实物、数量和灵石。交割或托管后可能无法撤回。'
   if (path === 'make' && b.base && (b.recast || b.catalyst || b.shape)) return '重铸可能同时毁掉原件和新料。'
+  if (path === 'use' && b.mode === 'feed') return '将消耗一份温和草木或丹药温养随身灵宠，饱腹时不会耗材。'
   if (path === 'use' && ['eat', 'inscribe', 'erase'].includes(b.mode))
     return '可能消耗原件、覆盖旧纹或造成伤害。'
   if (

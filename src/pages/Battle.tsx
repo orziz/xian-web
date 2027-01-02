@@ -95,9 +95,13 @@ function BattleLog({ last, opened = true }: { last: Data; opened?: boolean }) {
         const extras = [
           a.perfect ? '完美' : '',
           a.exposed ? '露出破绽' : '',
+          a.soul_pressure ? '神识震慑' : '',
+          a.mind_disturbed ? '心神受扰' : '',
           a.timeout ? '超时' : '',
+          a.soul_stamina_loss ? '神识耗精 ' + fmt(a.soul_stamina_loss) : '',
           a.injury ? '负伤 ' + a.injury : '',
           a.routed ? '震退至 ' + getZone(r, a.routed) : '',
+          a.soul_broken ? '心神溃散' : '',
           a.body_dead ? '肉身陨落' : '',
           a.escape != null ? (a.escape ? '成功脱身' : '突围受阻') + '（' + pct(a.chance) + '）' : '',
         ]
@@ -107,7 +111,10 @@ function BattleLog({ last, opened = true }: { last: Data; opened?: boolean }) {
               <b>{who(a.id)}</b>
               <Tag tone={a.id === r.id ? '' : 'gold'}>{modeName(a.mode) || '行动'}</Tag>
               {targets && <span>→ {targets}</span>}
-              <small>护体 {pct(a.ward)}</small>
+              <small>
+                护体 {pct(a.ward)}
+                {a.soul_ward != null ? ' · 识海 ' + pct(a.soul_ward) : ''}
+              </small>
             </div>
             {!!dice.length && (
               <div className="diceLine">
@@ -143,8 +150,9 @@ function BattleLog({ last, opened = true }: { last: Data; opened?: boolean }) {
             {list(a.hits).map((h, j) => (
               <div key={j} className="hitLine">
                 {h.pursuit ? '追击 · ' : ''}
-                <b className={h.blocked ? 'ink' : 'rust'}>{h.blocked ? '格挡' : '破防'}</b> {who(h.target)} ·
-                冲击 {pct(h.impact)}
+                <b className={h.blocked ? 'ink' : 'rust'}>{h.blocked ? '格挡' : '破防'}</b>
+                {h.force_break ? '（破巧）' : ''} {who(h.target)} · 冲击 {pct(h.impact)}
+                {h.soul_impact ? ' · 识海 ' + pct(h.soul_impact) : ''}
                 {Object.entries(h.intercepted || {}).map(([id, n]) => (
                   <span key={id}>
                     {' '}
@@ -255,6 +263,7 @@ function Battlefield({ battle: b }: { battle: Data }) {
             <div>
               <strong>{person(r)}</strong>
               <Ward v={self?.ward} />
+              {self?.soul_ward != null && <small>识海 {pct(self.soul_ward)}</small>}
             </div>
             <div className="vs">
               <Swords size={24} />
@@ -263,6 +272,7 @@ function Battlefield({ battle: b }: { battle: Data }) {
             <div>
               <strong>{foe ? nameOf(r, foe.id) : '等待入场'}</strong>
               <Ward v={foe?.ward} />
+              {foe?.soul_ward != null && <small>识海 {pct(foe.soul_ward)}</small>}
             </div>
           </div>
         </div>
@@ -298,7 +308,9 @@ function Battlefield({ battle: b }: { battle: Data }) {
                 <div>
                   <b>{nameOf(r, o.id)}</b>
                   <small>
-                    护体 {pct(o.ward)} {o.joins > b.round ? ' · 第 ' + o.joins + ' 轮入场' : ''}
+                    护体 {pct(o.ward)}
+                    {o.soul_ward != null ? ' · 识海 ' + pct(o.soul_ward) : ''}
+                    {o.joins > b.round ? ' · 第 ' + o.joins + ' 轮入场' : ''}
                   </small>
                 </div>
                 {o.id === foe?.id && <Crosshair size={15} />}
@@ -328,8 +340,8 @@ function Battlefield({ battle: b }: { battle: Data }) {
                       <button key={o.id} aria-pressed={manual === o.id} onClick={() => choose(o.id)}>
                         {o.name ||
                           list(r.look.manuals).find((u) => u.id === o.id)?.name ||
-                          '招式 ' + ((skills.page - 1) * 5 + i + 1)}{' '}
-                        · {fmt(o.slots)} 槽
+                          '招式 ' + ((skills.page - 1) * 5 + i + 1)}
+                        {o.style ? ' [' + o.style + ']' : ''} · {fmt(o.slots)} 槽
                       </button>
                     ))}
                   </div>

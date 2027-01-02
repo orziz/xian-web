@@ -92,6 +92,8 @@ export function suggestions(r: Role, kind: string): Data[] {
       ])
     case 'bag':
       return bag
+    case 'pet':
+      return bag.filter((o) => o.kind === 'pet')
     case 'key':
       return goodsKeys(r)
     case 'zone':

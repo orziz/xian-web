@@ -94,7 +94,7 @@ export function Training() {
                 key={m.id}
                 name={
                   <>
-                    {display(m)} {m.equipped && <Tag>已装备</Tag>}
+                    {display(m)} {m.style && <Tag tone="gold">{m.style}</Tag>} {m.equipped && <Tag>已装备</Tag>}
                   </>
                 }
                 meta={'领悟 ' + fmt(m.comprehension) + '% · ' + fmt(m.pages) + ' 页'}

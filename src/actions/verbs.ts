@@ -20,7 +20,7 @@ export const verbs: Record<string, [string, string, string[]]> = {
   ],
   move: ['移动', '', []],
   look: ['探查', '', []],
-  use: ['使用物品', 'mode', ['auto', 'equip', 'eat', 'array', 'trap', 'inscribe', 'erase', 'soul']],
+  use: ['使用物品', 'mode', ['auto', 'equip', 'eat', 'feed', 'array', 'trap', 'inscribe', 'erase', 'soul']],
   make: ['造物', 'mode', ['brew', 'forge', 'refine', 'talisman', 'breed', 'copy']],
   fight: [
     '斗法',
@@ -81,6 +81,7 @@ const moreLabels: Record<string, string> = {
   room: '同地',
   dm: '私信',
   inscribe: '落纹',
+  feed: '温养灵宠',
   on: '开启',
   off: '关闭',
 }

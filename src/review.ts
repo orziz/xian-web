@@ -11,7 +11,8 @@ function features({path,body:b}:Command){
      path==='build'&&(b.root_id||b.cultivar||b.kind==='garden'&&b.parent_id||b.kind==='manage'&&b.crop)||
      path==='contract'&&(b.fertile||b.min_condition))required.production_2701='进阶造物与品相要求'
   if(path==='make'&&b.shape)required.weapon_shape='兵器形制'
-  if(path==='use'&&(['inscribe','erase'].includes(b.mode)||b.host_id)||path==='trade'&&b.inscribe)required.living_arrays='纹阵'
+  if(path==='use'&&b.mode==='feed')required.pet_feed='灵宠温养'
+  else if(path==='use'&&(['inscribe','erase'].includes(b.mode)||b.host_id)||path==='trade'&&b.inscribe)required.living_arrays='纹阵'
   if(path==='build'&&(b.allow_add||b.allow_remove||b.allow_clear))required.place_allow='通行名单'
   if(path==='trade'&&b.soul)required.trade_soul='接引入器'
   if(path==='trade'&&b.heal)required.trade_heal='渡气疗伤'

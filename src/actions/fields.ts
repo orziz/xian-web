@@ -119,7 +119,8 @@ export function fields(path: string, v: Data): FieldSpec[] {
       }
     case 'use':
       return [
-        field('item_id', '使用的物品', 'usable', true),
+        field('item_id', m === 'feed' ? '温和草木或丹药' : '使用的物品', 'usable', true),
+        ...(m === 'feed' ? [field('host_id', '随身灵宠', 'pet', true, '须指定一只随身真灵宠，每次消耗一份，饱腹时不耗材。')] : []),
         ...(m === 'inscribe' ? [field('host_id', '落纹目标', 'host', true)] : []),
         ...(m === 'auto'
           ? [

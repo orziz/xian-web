@@ -74,7 +74,7 @@ export const caption:Record<string,string> = {
   offer:'发起',sell:'挂卖',buy:'求购',auction:'拍卖',bounty:'悬赏',deliver:'押运',vow:'誓约',claim:'提货',bid:'出价',accept:'接受',settle:'结清',cancel:'撤销',active:'进行中',pending:'待处理',accepted:'已接受',expired:'已过期',settled:'已结清',npc_sell:'卖给商号',npc_buy:'向商号购买',
   meditate:'打坐',temper:'淬体',stop:'收功',breakthrough:'突破',study:'研习',test_root:'测灵根',create_manual:'创法',impart:'传法',equip:'装备',forget:'忘却',reincarnate:'转世',
   brew:'炼丹',forge:'炼器',refine:'炼材',breed:'育种',talisman:'制符',copy:'抄录',low:'文火',mid:'中火',high:'武火',metal:'金',wood:'木',water:'水',fire:'火',earth:'土',
-  hunt:'猎妖',tame:'驯服',guard:'护卫',defend:'守御',spar:'切磋',rob:'劫掠',kill:'死斗',seize:'夺舍',siphon:'噬血',sacrifice:'献祭',pk:'斗法',auto:'使用',eat:'吞服',trap:'埋设机关',array:'布阵',inscribe:'落纹',erase:'抹纹',soul:'寄魂',
+  hunt:'猎妖',tame:'驯服',guard:'护卫',defend:'守御',spar:'切磋',rob:'劫掠',kill:'死斗',seize:'夺舍',siphon:'噬血',sacrifice:'献祭',pk:'斗法',auto:'使用',eat:'吞服',feed:'温养灵宠',trap:'埋设机关',array:'布阵',inscribe:'落纹',erase:'抹纹',soul:'寄魂',
   join:'入门',leave:'退出',approve:'准入',reject:'驳回',grant:'授职',transfer:'移交',elect:'推举',steward:'任命掌柜',dismiss:'撤职',kick:'逐出',deposit:'捐入',withdraw:'支取',
   move:'行程',train:'修炼',make:'造物',fight:'斗法',look:'察看',use:'使用',give:'交付',take:'采集',trade:'面交',contract:'契约',say:'传音',dm:'私信',board:'布告',anonymous_dm:'匿名私信',anonymous_board:'匿名布告',
   male:'男修',female:'女修',unspecified:'隐匿',gongfa:'功法',magic:'术法',martial:'武学',pounce:'扑击',timeout:'超时',far:'远距',near:'近身',
